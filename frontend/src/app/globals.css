@@ -88,6 +88,22 @@ html[data-xray='on'] {
   --error: var(--print-danger);
 }
 
+/* The "dark room": a page can switch the whole site to deep-space colours by putting data-theme="lab" on its root
+   element (the UI Lab does). Only the raw palette changes, so the header, footer and every token-based component
+   follow. X-ray mode keeps its blueprint print. */
+html:not([data-xray='on']):has([data-theme='lab']) {
+  color-scheme: dark;
+  --paper: #070b16;
+  --ink: #eef2ff;
+  --ink-muted: #9aa6c8;
+  --rule: #223052;
+  --field-rule: #6f86a6;
+  --blue: #7fa3ff;
+  --on-blue: #070b16;
+  --sheet: #0f1628;
+  --danger: #ff8a7a;
+}
+
 /* ---------- Reset and base ---------- */
 *,
 *::before,

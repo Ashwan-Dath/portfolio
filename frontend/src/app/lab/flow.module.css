@@ -1,0 +1,478 @@
+/* app/lab/flow.module.css
+   The architecture board (ArchitectureFlow.tsx).
+   Static by default: the finished board, every box lit, packets flowing along the wires. Where the browser
+   supports scroll-driven animation (and motion isn't reduced), the section pins and the board powers up in
+   order: each part gets its own slice of the scroll, set by --a and --b on the element. */
+
+.flowSection {
+  border-top: 1px solid var(--line);
+}
+
+.flowSticky {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  padding-block: clamp(56px, 8vw, 112px);
+}
+
+/* Title and intro on the left, the colour key on the right. A smaller title than other sections, so the pinned
+   section fits on one screen. */
+.flowHead {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px 32px;
+  align-items: end;
+}
+
+.flowHead h2,
+.intro {
+  grid-column: 1;
+}
+
+.flowHead h2 {
+  margin-bottom: 0;
+  font-size: clamp(1.5rem, 2.6vw, 2.2rem);
+}
+
+.intro {
+  max-width: 62ch;
+  color: var(--muted);
+}
+
+.board {
+  min-height: 0;
+}
+
+.diagram {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* Small screens: the board keeps a readable size and swipes sideways inside its own box. */
+@media (max-width: 860px) {
+  .board {
+    overflow-x: auto;
+  }
+
+  .diagram {
+    min-width: 900px;
+  }
+}
+
+/* ---------- Tier colours (the strip on each box, the beams, the request, the colour key) ---------- */
+.client {
+  --tier: #2ec4b6;
+}
+.api {
+  --tier: #ff6b2c;
+}
+.data {
+  --tier: #7fa3ff;
+}
+.cloud {
+  --tier: #ffd23f;
+}
+
+/* ---------- Region and labels ---------- */
+.region {
+  fill: color-mix(in oklab, var(--tier) 5%, transparent);
+  stroke: color-mix(in oklab, var(--tier) 55%, transparent);
+  stroke-width: 1.5;
+  stroke-dasharray: 8 6;
+}
+
+.regionLabel,
+.pathLabel {
+  font-family: var(--font-mono-stack);
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.regionLabel {
+  fill: var(--tier);
+}
+
+.pathLabel {
+  fill: var(--muted);
+}
+
+.edgeLabel {
+  font-family: var(--font-mono-stack);
+  font-size: 13px;
+  fill: color-mix(in oklab, var(--fg) 82%, transparent);
+}
+
+/* ---------- Wires ---------- */
+.wire {
+  fill: none;
+  stroke: color-mix(in oklab, var(--fg) 22%, transparent);
+  stroke-width: 2;
+}
+
+/* The lit wire. pathLength="1" on the element makes a dash of 1 the whole line; the offset hides it. */
+.beam {
+  fill: none;
+  stroke: var(--tier);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  filter: drop-shadow(0 0 6px color-mix(in oklab, var(--tier) 70%, transparent));
+}
+
+/* The travelling request: only in the pinned, scroll-driven version. */
+.head {
+  display: none;
+  fill: #fff8ee;
+  stroke: var(--tier);
+  stroke-width: 3;
+  filter: drop-shadow(0 0 10px var(--tier));
+}
+
+.packet {
+  fill: var(--tier);
+  stroke: #fff8ee;
+  stroke-width: 1.5;
+}
+
+/* ---------- Boxes ---------- */
+/* --hl is 0 for an unlit box and 1 for a lit one (see the light keyframes). Registered, so it animates. */
+@property --hl {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+/* The static board shows everything lit. */
+.node {
+  --hl: 1;
+  transform-box: fill-box;
+  transform-origin: center;
+  filter: drop-shadow(0 0 calc(var(--hl) * 14px) color-mix(in oklab, var(--tier) 55%, transparent));
+}
+
+.nodeBox {
+  fill: color-mix(in oklab, var(--tier) calc(var(--hl) * 16%), var(--surface));
+  stroke: color-mix(in oklab, var(--tier) calc(var(--hl) * 100%), color-mix(in oklab, var(--fg) 35%, transparent));
+  stroke-width: calc(1.5px + var(--hl) * 1px);
+}
+
+html[data-xray='on'] .nodeBox {
+  fill: var(--bg);
+}
+
+.nodeStripe {
+  fill: var(--tier);
+  opacity: calc(0.45 + var(--hl) * 0.55);
+}
+
+.nodeName {
+  font-family: var(--font-body-stack);
+  font-size: 18px;
+  font-weight: 760;
+  fill: var(--fg);
+}
+
+.nodeSub {
+  font-family: var(--font-mono-stack);
+  font-size: 13px;
+  fill: var(--muted);
+}
+
+/* The hover blurb: hidden until the box is hovered. It can't take pointer events itself, or hovering the empty
+   space above a box would show it. */
+.tip {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease;
+}
+
+.node:hover .tip {
+  opacity: 1;
+}
+
+.tipBox {
+  fill: var(--surface);
+  stroke: var(--tier);
+  stroke-width: 1.2;
+  filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.5));
+}
+
+html[data-xray='on'] .tipBox {
+  fill: var(--bg);
+}
+
+.tipBar {
+  fill: var(--tier);
+}
+
+.tipText {
+  font-family: var(--font-mono-stack);
+  font-size: 12px;
+  fill: var(--fg);
+}
+
+/* The ring that fires outward when the request arrives: only in the pinned version. */
+.pulse {
+  display: none;
+  fill: none;
+  stroke: var(--tier);
+  stroke-width: 2;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* ---------- Under the board: the story ---------- */
+.flowFoot {
+  display: grid;
+}
+
+.captions {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.captionItem {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px;
+  max-width: 64ch;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.captionNo {
+  font-family: var(--font-mono-stack);
+  font-size: 12px;
+  font-weight: 500;
+  color: #ff6b2c;
+  padding-top: 3px;
+}
+
+.legend {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: end;
+  gap: 8px 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+
+.legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.legend li::before {
+  content: '';
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  background: var(--tier);
+}
+
+@media (max-width: 860px) {
+  .flowHead {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .legend {
+    grid-column: 1;
+    grid-row: auto;
+    justify-content: start;
+  }
+}
+
+/* Visitors who prefer reduced motion: nothing moves on the board. */
+@media (prefers-reduced-motion: reduce) {
+  .packets {
+    display: none;
+  }
+}
+
+/* ======================================================================================================
+   Pinned, powering-up board: big screens, scroll-driven animation supported, motion allowed.
+   ====================================================================================================== */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) and (min-width: 861px) {
+    .flowSection {
+      height: 460vh;
+      view-timeline: --flow block;
+    }
+
+    .flowSticky {
+      position: sticky;
+      top: var(--header-height);
+      height: calc(100dvh - var(--header-height));
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      gap: 12px;
+      padding-block: 20px;
+    }
+
+    /* The board takes whatever height is left and scales to fit it (no scrollbar). */
+    .board {
+      display: grid;
+      place-items: center;
+    }
+
+    .diagram {
+      height: 100%;
+    }
+
+    /* The scroll-driven request replaces the looping packets, and the beams replace the dim wires: nothing is on
+       the board before the request gets there. */
+    .packets,
+    .wire {
+      display: none;
+    }
+
+    /* Labels, the region and the boxes fade and snap in during their slice. */
+    .appear {
+      animation: snap-in linear both;
+      animation-timeline: --flow;
+      animation-range: contain var(--a) contain var(--b);
+    }
+
+    /* Boxes snap in and light up (and stay lit) as the request reaches them. */
+    .node.appear {
+      --hl: 0;
+      animation:
+        snap-in linear both,
+        light linear both;
+      animation-timeline: --flow, --flow;
+      animation-range:
+        contain var(--a) contain var(--b),
+        contain var(--a) contain var(--b);
+    }
+
+    .pulse {
+      display: block;
+      animation: pulse linear both;
+      animation-timeline: --flow;
+      animation-range: contain var(--a) contain var(--b);
+    }
+
+    /* Beams draw themselves from start to end during their slice, right behind the request. */
+    .beam {
+      animation: draw linear both;
+      animation-timeline: --flow;
+      animation-range: contain var(--a) contain var(--b);
+    }
+
+    /* The request rides its wire from 0% to 100% of the path during the same slice, then hands over. */
+    .head {
+      display: block;
+      animation:
+        travel linear both,
+        head-visible linear both;
+      animation-timeline: --flow, --flow;
+      animation-range:
+        contain var(--a) contain var(--b),
+        contain var(--a) contain var(--b);
+    }
+
+    /* Captions stack in one place and crossfade, one per step. */
+    .captions {
+      display: grid;
+      min-height: 3.2em;
+    }
+
+    .captionItem {
+      grid-area: 1 / 1;
+      opacity: 0;
+      animation: caption-show linear both;
+      animation-timeline: --flow;
+      animation-range: contain var(--a) contain var(--b);
+    }
+  }
+}
+
+/* ---------- Keyframes ---------- */
+@keyframes snap-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes light {
+  from {
+    --hl: 0;
+  }
+  to {
+    --hl: 1;
+  }
+}
+
+@keyframes pulse {
+  0% {
+    opacity: 0;
+    transform: scale(1);
+  }
+  15% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.22);
+  }
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes travel {
+  from {
+    offset-distance: 0%;
+  }
+  to {
+    offset-distance: 100%;
+  }
+}
+
+@keyframes head-visible {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  4%,
+  96% {
+    opacity: 1;
+  }
+}
+
+@keyframes caption-show {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  12%,
+  88% {
+    opacity: 1;
+    transform: none;
+  }
+}

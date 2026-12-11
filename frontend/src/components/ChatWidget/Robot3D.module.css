@@ -563,6 +563,118 @@
   animation: spin-arm-l 1.8s ease-in-out both;
 }
 
+/* Moonwalk (2.6 s): turns side-on and glides on the spot, feet sliding back, head nodding. */
+.stage[data-act='moonwalk'] .bob {
+  animation: moon-body 2.6s ease-in-out both;
+}
+.stage[data-act='moonwalk'] .legL {
+  animation: moon-leg 0.65s ease-in-out 4 both;
+}
+.stage[data-act='moonwalk'] .legR {
+  animation: moon-leg 0.65s ease-in-out 0.325s 3 both;
+}
+.stage[data-act='moonwalk'] .kneeL {
+  animation: moon-knee 0.65s ease-in-out 4 both;
+}
+.stage[data-act='moonwalk'] .kneeR {
+  animation: moon-knee 0.65s ease-in-out 0.325s 3 both;
+}
+.stage[data-act='moonwalk'] .armR {
+  animation: moon-arm-r 1.3s ease-in-out 2 both;
+}
+.stage[data-act='moonwalk'] .armL {
+  animation: moon-arm-l 1.3s ease-in-out 2 both;
+}
+.stage[data-act='moonwalk'] .headSwing {
+  animation: moon-head 0.65s ease-in-out 4 both;
+}
+
+/* Bow (2.2 s): a deep bow from the hips, right hand on the chest, then back up. */
+.stage[data-act='bow'] .bob {
+  transform-origin: 0 -30px;
+  animation: bow-body 2.2s ease-in-out both;
+}
+.stage[data-act='bow'] .armR {
+  animation: bow-arm-r 2.2s ease-in-out both;
+}
+.stage[data-act='bow'] .elbowR {
+  animation: bow-elbow-r 2.2s ease-in-out both;
+}
+.stage[data-act='bow'] .armL {
+  animation: bow-arm-l 2.2s ease-in-out both;
+}
+.stage[data-act='bow'] .headSwing {
+  animation: bow-head 2.2s ease-in-out both;
+}
+
+/* Shrug (2 s): hands up, elbows bent, shoulders up, head tilted, held for a beat. */
+.stage[data-act='shrug'] .bob {
+  animation: shrug-body 2s ease-in-out both;
+}
+.stage[data-act='shrug'] .armR {
+  animation: shrug-arm-r 2s ease-in-out both;
+}
+.stage[data-act='shrug'] .armL {
+  animation: shrug-arm-l 2s ease-in-out both;
+}
+.stage[data-act='shrug'] .elbowR {
+  animation: shrug-elbow-r 2s ease-in-out both;
+}
+.stage[data-act='shrug'] .elbowL {
+  animation: shrug-elbow-l 2s ease-in-out both;
+}
+.stage[data-act='shrug'] .headSwing {
+  animation: shrug-head 2s ease-in-out both;
+}
+
+/* Backflip (2 s): crouch, leap, tuck and turn over backwards around the body's centre, land. */
+.stage[data-act='flip'] .bob {
+  transform-origin: 0 -40px;
+  animation: flip-body 2s cubic-bezier(0.4, 0, 0.3, 1) both;
+}
+.stage[data-act='flip'] .legL,
+.stage[data-act='flip'] .legR {
+  animation: flip-leg 2s ease-in-out both;
+}
+.stage[data-act='flip'] .kneeL,
+.stage[data-act='flip'] .kneeR {
+  animation: flip-knee 2s ease-in-out both;
+}
+.stage[data-act='flip'] .armR {
+  animation: flip-arm-r 2s ease-in-out both;
+}
+.stage[data-act='flip'] .armL {
+  animation: flip-arm-l 2s ease-in-out both;
+}
+
+/* Floss (4 × 0.7 s): hips swing one way while both straight arms swing the other, one in front, one behind. */
+.stage[data-act='floss'] .bob {
+  animation: floss-body 0.7s ease-in-out 4 both;
+}
+.stage[data-act='floss'] .armR {
+  animation: floss-arm-r 0.7s ease-in-out 4 both;
+}
+.stage[data-act='floss'] .armL {
+  animation: floss-arm-l 0.7s ease-in-out 4 both;
+}
+.stage[data-act='floss'] .headSwing {
+  animation: floss-head 0.7s ease-in-out 4 both;
+}
+
+/* Salute (1.8 s): stands tall, right hand to the visor, a nod, at ease. */
+.stage[data-act='salute'] .bob {
+  animation: salute-body 1.8s ease-in-out both;
+}
+.stage[data-act='salute'] .armR {
+  animation: salute-arm-r 1.8s ease-in-out both;
+}
+.stage[data-act='salute'] .elbowR {
+  animation: salute-elbow-r 1.8s ease-in-out both;
+}
+.stage[data-act='salute'] .headSwing {
+  animation: salute-head 1.8s ease-in-out both;
+}
+
 /* ---------- Keyframes: arrival and walking ---------- */
 @keyframes walk-in {
   from {
@@ -1378,5 +1490,352 @@
   .stage {
     transform: scale(0.82);
     transform-origin: 0 0;
+  }
+}
+
+/* ---------- Keyframes: moonwalk, bow, shrug, backflip, floss, salute ---------- */
+/* rotateX on a hanging limb: positive swings it forward (towards you), negative back. rotateZ on an arm: negative
+   raises the right arm out to the side, positive the left. rotateX on the body: negative leans it towards you. */
+@keyframes moon-body {
+  0%,
+  100% {
+    transform: translateY(0) rotateY(0deg);
+  }
+  15%,
+  85% {
+    transform: translateY(2px) rotateY(60deg);
+  }
+}
+
+@keyframes moon-leg {
+  0%,
+  100% {
+    transform: rotateX(12deg);
+  }
+  50% {
+    transform: rotateX(-30deg);
+  }
+}
+
+@keyframes moon-knee {
+  0%,
+  50%,
+  100% {
+    transform: rotateX(0deg);
+  }
+  25% {
+    transform: rotateX(-40deg);
+  }
+}
+
+@keyframes moon-arm-r {
+  0%,
+  100% {
+    transform: rotateX(18deg);
+  }
+  50% {
+    transform: rotateX(-18deg);
+  }
+}
+
+@keyframes moon-arm-l {
+  0%,
+  100% {
+    transform: rotateX(-18deg);
+  }
+  50% {
+    transform: rotateX(18deg);
+  }
+}
+
+@keyframes moon-head {
+  0%,
+  100% {
+    transform: rotateX(-6deg);
+  }
+  50% {
+    transform: rotateX(8deg);
+  }
+}
+
+@keyframes bow-body {
+  0%,
+  100% {
+    transform: rotateX(0deg);
+  }
+  30%,
+  70% {
+    transform: rotateX(-40deg);
+  }
+}
+
+@keyframes bow-arm-r {
+  0%,
+  100% {
+    transform: rotateX(0deg);
+  }
+  30%,
+  70% {
+    transform: rotateX(-70deg);
+  }
+}
+
+@keyframes bow-elbow-r {
+  0%,
+  100% {
+    transform: rotateZ(0deg);
+  }
+  30%,
+  70% {
+    transform: rotateZ(60deg);
+  }
+}
+
+@keyframes bow-arm-l {
+  0%,
+  100% {
+    transform: rotateX(0deg);
+  }
+  30%,
+  70% {
+    transform: rotateX(30deg);
+  }
+}
+
+@keyframes bow-head {
+  0%,
+  100% {
+    transform: rotateX(0deg);
+  }
+  30%,
+  70% {
+    transform: rotateX(-15deg);
+  }
+}
+
+@keyframes shrug-body {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  25%,
+  75% {
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes shrug-arm-r {
+  0%,
+  100% {
+    transform: rotateZ(0deg);
+  }
+  25%,
+  75% {
+    transform: rotateZ(-50deg);
+  }
+}
+
+@keyframes shrug-arm-l {
+  0%,
+  100% {
+    transform: rotateZ(0deg);
+  }
+  25%,
+  75% {
+    transform: rotateZ(50deg);
+  }
+}
+
+@keyframes shrug-elbow-r {
+  0%,
+  100% {
+    transform: rotateZ(0deg);
+  }
+  25%,
+  75% {
+    transform: rotateZ(-120deg);
+  }
+}
+
+@keyframes shrug-elbow-l {
+  0%,
+  100% {
+    transform: rotateZ(0deg);
+  }
+  25%,
+  75% {
+    transform: rotateZ(120deg);
+  }
+}
+
+@keyframes shrug-head {
+  0%,
+  100% {
+    transform: rotateZ(0deg);
+  }
+  25%,
+  75% {
+    transform: rotateZ(14deg);
+  }
+}
+
+@keyframes flip-body {
+  0% {
+    transform: translateY(0) rotateX(0deg);
+  }
+  20% {
+    transform: translateY(10px) rotateX(0deg);
+  }
+  35% {
+    transform: translateY(-50px) rotateX(60deg);
+  }
+  60% {
+    transform: translateY(-80px) rotateX(220deg);
+  }
+  80% {
+    transform: translateY(-10px) rotateX(360deg);
+  }
+  90% {
+    transform: translateY(6px) rotateX(360deg);
+  }
+  100% {
+    transform: translateY(0) rotateX(360deg);
+  }
+}
+
+@keyframes flip-leg {
+  0%,
+  20%,
+  85%,
+  100% {
+    transform: rotateX(0deg);
+  }
+  40%,
+  70% {
+    transform: rotateX(60deg);
+  }
+}
+
+@keyframes flip-knee {
+  0%,
+  20%,
+  85%,
+  100% {
+    transform: rotateX(0deg);
+  }
+  15% {
+    transform: rotateX(-40deg);
+  }
+  40%,
+  70% {
+    transform: rotateX(-100deg);
+  }
+}
+
+@keyframes flip-arm-r {
+  0%,
+  100% {
+    transform: rotateZ(0deg);
+  }
+  30%,
+  75% {
+    transform: rotateZ(-160deg);
+  }
+}
+
+@keyframes flip-arm-l {
+  0%,
+  100% {
+    transform: rotateZ(0deg);
+  }
+  30%,
+  75% {
+    transform: rotateZ(160deg);
+  }
+}
+
+@keyframes floss-body {
+  0%,
+  100% {
+    transform: translateX(7px) rotateY(12deg);
+  }
+  50% {
+    transform: translateX(-7px) rotateY(-12deg);
+  }
+}
+
+@keyframes floss-arm-r {
+  0%,
+  100% {
+    transform: rotateX(30deg) rotateZ(28deg);
+  }
+  50% {
+    transform: rotateX(-30deg) rotateZ(-40deg);
+  }
+}
+
+@keyframes floss-arm-l {
+  0%,
+  100% {
+    transform: rotateX(-30deg) rotateZ(40deg);
+  }
+  50% {
+    transform: rotateX(30deg) rotateZ(-28deg);
+  }
+}
+
+@keyframes floss-head {
+  0%,
+  100% {
+    transform: rotateZ(-6deg);
+  }
+  50% {
+    transform: rotateZ(6deg);
+  }
+}
+
+@keyframes salute-body {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  25%,
+  75% {
+    transform: translateY(-2px);
+  }
+}
+
+@keyframes salute-arm-r {
+  0%,
+  100% {
+    transform: rotateZ(0deg);
+  }
+  25%,
+  75% {
+    transform: rotateZ(-95deg) rotateX(-25deg);
+  }
+}
+
+@keyframes salute-elbow-r {
+  0%,
+  100% {
+    transform: rotateZ(0deg);
+  }
+  25%,
+  75% {
+    transform: rotateZ(-135deg);
+  }
+}
+
+@keyframes salute-head {
+  0%,
+  100% {
+    transform: rotateX(0deg);
+  }
+  40% {
+    transform: rotateX(-12deg);
+  }
+  60% {
+    transform: rotateX(0deg);
   }
 }

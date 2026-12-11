@@ -4,14 +4,7 @@
   padding-block: clamp(36px, 6vw, 80px) clamp(48px, 7vw, 88px);
 }
 
-/* Copy left, guestbook right; one column below 900px. */
-.grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-  gap: clamp(28px, 4vw, 56px);
-  align-items: start;
-}
-
+/* The two-column layout lives in Guestbook.module.css (.layout); this is the copy block on the left. */
 .copy {
   display: grid;
   gap: 28px;
@@ -56,10 +49,3 @@
   gap: 10px;
 }
 
-/* minmax(0, 1fr), not plain 1fr: a plain 1fr column can't shrink below its widest content,
-   so one long word could force the whole page to scroll sideways on a phone. */
-@media (max-width: 900px) {
-  .grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}

@@ -20,7 +20,20 @@ export type RobotPhase = 'offstage' | 'walking' | 'greeting' | 'idle';
 export type RobotFacing = 'front' | 'left' | 'right';
 
 /** A move it can perform at a stop ('none' = no move). Durations live in ChatWidget's ACTS list. */
-export type RobotAct = 'none' | 'dance' | 'karate' | 'flex' | 'robot' | 'jump' | 'spin';
+export type RobotAct =
+  | 'none'
+  | 'dance'
+  | 'karate'
+  | 'flex'
+  | 'robot'
+  | 'jump'
+  | 'spin'
+  | 'moonwalk'
+  | 'bow'
+  | 'shrug'
+  | 'flip'
+  | 'floss'
+  | 'salute';
 
 type Robot3DProps = {
   phase: RobotPhase;
@@ -44,8 +57,8 @@ type BoxProps = {
   at?: [number, number, number];
   /** Hang from the joint: the box's top edge sits at `at` instead of its centre (for limb segments). */
   hang?: boolean;
-  /** Colour class (navy, orange, cream, yellow). */
-  tone: string;
+  /** Colour class (navy, orange, cream, yellow). CSS-module lookups may be undefined to TypeScript, so allow it. */
+  tone: string | undefined;
   /** Marks the box for measuring from ChatWidget (the fingertips). */
   part?: string;
   /** Decoration drawn on the front face (eyes, chest screen) and on both side faces (ear bolts). */
@@ -81,7 +94,7 @@ function Box({ w, h, d, at = [0, 0, 0], hang = false, tone, part, front, side }:
 type JointProps = {
   at: [number, number, number];
   /** Class of the inner layer that animations rotate (e.g. styles.kneeL). */
-  className: string;
+  className: string | undefined;
   /** Adds a zero-size marker at the joint so ChatWidget can find it on screen (the shoulders). */
   marker?: string;
   children: ReactNode;

@@ -1,0 +1,890 @@
+/* app/lab/lab.module.css
+   Styles and motion for the UI Lab page.
+
+   How the motion is built:
+   - Base styles are a complete, static layout. Every browser gets this.
+   - Scroll-driven animations (animation-timeline: view() / scroll() / a named view-timeline) are added
+     only inside @supports (animation-timeline: view()) and only for visitors without "reduce motion".
+     The browser runs them itself, tied to the scrollbar: no JavaScript scroll listeners.
+   - Pointer effects read --px and --py (0 to 1), which PointerGlow.tsx writes on mouse move.
+   - Only transform and opacity animate (plus two registered custom properties), which keeps it smooth.
+   - The hero's space scene is the one exception: a canvas drawn by SpaceHero.tsx (see space-draw.ts). */
+
+/* Registered custom properties can be animated like real values. */
+@property --gap {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 44px;
+}
+
+@property --count {
+  syntax: '<integer>';
+  inherits: false;
+  initial-value: 0;
+}
+
+/* The exploding stack: how far the plates have fanned out (0 to 1), the stack's two angles, and which layer the
+   request orb is at (4 = browser on top, 0 = database at the bottom). */
+@property --fan {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --rx {
+  syntax: '<angle>';
+  inherits: true;
+  initial-value: 58deg;
+}
+
+@property --rz {
+  syntax: '<angle>';
+  inherits: true;
+  initial-value: -45deg;
+}
+
+@property --orb {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 4;
+}
+
+/* overflow-x: clip stops drifting 3D objects from causing sideways scroll, without breaking position: sticky
+   (unlike overflow: hidden). */
+.lab {
+  position: relative;
+  overflow-x: clip;
+}
+
+/* ---------- Scroll progress bar ---------- */
+.progress {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 11; /* above the sticky header (10) */
+  height: 3px;
+  background: #ff6b2c;
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+
+/* ---------- Shared bits ---------- */
+.section {
+  padding-block: clamp(56px, 8vw, 112px);
+  border-top: 1px solid var(--line);
+}
+
+.sectionTitle {
+  margin-bottom: clamp(20px, 3vw, 36px);
+  font-size: clamp(1.7rem, 3.4vw, 2.6rem);
+  font-weight: 760;
+  font-stretch: 118%;
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+
+.lede {
+  max-width: 46ch;
+  font-size: 1.1rem;
+  color: var(--muted);
+}
+
+.ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* ---------- Hero: the space scene ----------
+   A full-width section. The canvas (SpaceHero.tsx) fills it; the copy sits on the left over a scrim that keeps it
+   readable; the black hole and the orbiting chips are drawn at 70% across (lower down and centred on phones). */
+.hero {
+  position: relative;
+  display: grid;
+  align-items: center;
+  overflow: hidden;
+  min-height: calc(100svh - var(--header-height));
+  padding-block: clamp(40px, 6vw, 80px);
+  background:
+    radial-gradient(60% 80% at 70% 50%, rgba(255, 107, 44, 0.07), transparent 70%),
+    linear-gradient(180deg, #04070f, #0a1020 55%, var(--bg));
+}
+
+html[data-xray='on'] .hero {
+  background: var(--bg);
+}
+
+.space {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  font-family: var(--font-body-stack); /* the canvas reads this for the chip labels */
+}
+
+/* Darkens the left side so the headline stays readable over the scene. */
+.scrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(5, 8, 17, 0.9) 0%, rgba(5, 8, 17, 0.55) 34%, transparent 56%);
+}
+
+html[data-xray='on'] .scrim {
+  display: none;
+}
+
+.heroGrid {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  align-items: center;
+}
+
+.heroCopy {
+  display: grid;
+  gap: 22px;
+  max-width: 560px;
+}
+
+/* The page's only eyebrow. */
+.eyebrow {
+  font-family: var(--font-mono-stack);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.headline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.28em;
+  font-size: clamp(2.8rem, 7vw, 5.4rem);
+  font-weight: 780;
+  font-stretch: 118%;
+  line-height: 0.98;
+  text-transform: uppercase;
+  perspective: 600px;
+}
+
+.headlineWord {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.letter {
+  display: inline-block;
+  transform-origin: 50% 100%;
+}
+
+/* ---------- Technique cards (a grid of six, three per row) ---------- */
+.bento {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.card {
+  --px: 0.5;
+  --py: 0.5;
+  grid-column: span 2;
+  min-height: 220px;
+  perspective: 800px;
+}
+
+/* The card face tilts towards the pointer. */
+.cardInner {
+  position: relative;
+  height: 100%;
+  display: grid;
+  align-content: space-between;
+  gap: 14px;
+  padding: 24px;
+  overflow: hidden;
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  transform: rotateX(calc((0.5 - var(--py)) * 8deg)) rotateY(calc((var(--px) - 0.5) * 10deg));
+  transition:
+    transform 0.25s var(--ease-out),
+    border-color 0.25s ease;
+}
+
+/* The spotlight that follows the pointer. */
+.cardInner::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    420px circle at calc(var(--px) * 100%) calc(var(--py) * 100%),
+    rgba(255, 107, 44, 0.2),
+    transparent 60%
+  );
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+
+.card:hover .cardInner {
+  border-color: var(--fg);
+}
+
+.card:hover .cardInner::before {
+  opacity: 1;
+}
+
+/* Each card gets its own background texture, so the grid isn't five identical boxes. */
+.card1 .cardInner {
+  background-image:
+    linear-gradient(var(--line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+.card2 .cardInner {
+  background-image: linear-gradient(135deg, rgba(46, 196, 182, 0.18), transparent 60%);
+}
+.card3 .cardInner {
+  background-image: radial-gradient(circle at 85% 15%, rgba(255, 210, 63, 0.28), transparent 45%);
+}
+.card4 .cardInner {
+  background-image: repeating-linear-gradient(-45deg, transparent 0 14px, rgba(30, 78, 208, 0.06) 14px 15px);
+}
+.card5 .cardInner {
+  background-image: radial-gradient(var(--line) 1.2px, transparent 1.2px);
+  background-size: 14px 14px;
+}
+.card6 .cardInner {
+  background-image: radial-gradient(circle at 12% 88%, rgba(127, 163, 255, 0.24), transparent 48%);
+}
+
+.cardTitle {
+  position: relative;
+  font-size: 1.2rem;
+  font-weight: 760;
+  font-stretch: 108%;
+}
+
+.cardBody {
+  position: relative;
+  max-width: 48ch;
+  color: var(--muted);
+}
+
+.cardCode {
+  position: relative;
+  justify-self: start;
+  padding: 3px 8px;
+  font-family: var(--font-mono-stack);
+  font-size: 12.5px;
+  color: var(--fg);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+/* ---------- Exploding stack ---------- */
+.storySection {
+  border-top: 1px solid var(--line);
+}
+
+.storySticky {
+  padding-block: clamp(56px, 8vw, 112px);
+}
+
+.storyGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: clamp(24px, 4vw, 56px);
+  align-items: center;
+}
+
+.storyCopy {
+  display: grid;
+  align-content: center;
+}
+
+.steps {
+  display: grid;
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  display: grid;
+  gap: 4px;
+  padding-left: 18px;
+  border-left: 3px solid var(--line);
+}
+
+.stepTitle {
+  font-weight: 760;
+  font-size: 1.05rem;
+}
+
+.stepBody {
+  color: var(--muted);
+  max-width: 44ch;
+}
+
+.isoScene {
+  height: clamp(340px, 42vw, 520px);
+  display: grid;
+  place-items: center;
+}
+
+/* Isometric view: tilt back (--rx), turn (--rz). Plates stack upwards along this space's z axis, --gap apart, and
+   slide out into a staircase as --fan grows. The scene's keyframes (explode) drive all four variables. */
+.isoStack {
+  --fan: 0;
+  --rx: 58deg;
+  --rz: -45deg;
+  --orb: 4;
+  position: relative;
+  width: 210px;
+  height: 210px;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--rx)) rotateZ(var(--rz));
+}
+
+.plate {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: end; /* names sit along the plate's front edge, which stays visible under the plate above */
+  justify-items: center;
+  gap: 2px;
+  padding-bottom: 12px;
+  transform-style: preserve-3d;
+  transform: translate(calc(var(--i) * var(--fan) * 36px), calc(var(--i) * var(--fan) * -36px))
+    translateZ(calc(var(--i) * var(--gap)));
+  background: var(--c);
+  color: var(--on);
+  border: 1px solid rgba(20, 28, 60, 0.25);
+  border-radius: 4px;
+}
+
+/* Two side faces give each plate its thickness (the two edges that face the viewer). */
+.plate::before {
+  content: '';
+  position: absolute;
+  left: -1px;
+  right: -1px;
+  bottom: -1px;
+  height: 14px;
+  transform-origin: bottom;
+  transform: rotateX(90deg);
+  background: color-mix(in oklab, var(--c), black 22%);
+}
+
+.plate::after {
+  content: '';
+  position: absolute;
+  top: -1px;
+  bottom: -1px;
+  right: -1px;
+  width: 14px;
+  transform-origin: right;
+  transform: rotateY(-90deg);
+  background: color-mix(in oklab, var(--c), black 38%);
+}
+
+.plate:nth-child(1) {
+  --c: #fff4e4;
+  --on: #1b2246;
+}
+.plate:nth-child(2) {
+  --c: #33427a;
+  --on: #fff4e4;
+}
+.plate:nth-child(3) {
+  --c: #2ec4b6;
+  --on: #0f2a47;
+}
+.plate:nth-child(4) {
+  --c: #ff6b2c;
+  --on: #1b2246;
+}
+.plate:nth-child(5) {
+  --c: #1e4ed0;
+  --on: #f6f9fe;
+}
+
+.plateName {
+  font-size: 1.3rem;
+  font-weight: 780;
+  font-stretch: 112%;
+  text-transform: uppercase;
+}
+
+.plateHost {
+  font-family: var(--font-mono-stack);
+  font-size: 11px;
+}
+
+/* The request: a glowing orb at layer --orb. It follows the fanned-out plates and always faces you, however the
+   stack turns (it undoes the stack's two rotations). Hidden until the scroll-driven scene shows it. */
+.orb {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 22px;
+  height: 22px;
+  margin: -11px 0 0 -11px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff4e4, #ffd23f 35%, #ff6b2c 72%, transparent 74%);
+  box-shadow: 0 0 26px 8px rgba(255, 107, 44, 0.55);
+  opacity: 0;
+  transform: translate(calc(var(--orb) * var(--fan) * 36px), calc(var(--orb) * var(--fan) * -36px))
+    translateZ(calc(var(--orb) * var(--gap) + 16px)) rotateZ(calc(var(--rz) * -1)) rotateX(calc(var(--rx) * -1));
+}
+
+/* ---------- Counters ---------- */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.stat {
+  display: grid;
+  gap: 6px;
+  padding-top: 14px;
+  border-top: 2px solid var(--fg);
+}
+
+.statValue {
+  font-size: clamp(2.6rem, 6vw, 4.4rem);
+  font-weight: 780;
+  font-stretch: 118%;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.statLabel {
+  color: var(--muted);
+}
+
+/* ---------- Gallery (default: a normal sideways-scrolling row) ---------- */
+.gallerySection {
+  border-top: 1px solid var(--line);
+}
+
+.gallerySticky {
+  padding-block: clamp(56px, 8vw, 112px);
+}
+
+.galleryViewport {
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding-inline: var(--gutter);
+}
+
+.galleryTrack {
+  display: flex;
+  gap: 20px;
+  width: max-content;
+  padding-block: 8px 16px;
+}
+
+.galleryCard {
+  display: grid;
+  gap: 12px;
+  width: min(85vw, 620px);
+  margin: 0;
+  scroll-snap-align: center;
+}
+
+.galleryMedia {
+  display: grid;
+  align-content: center;
+  min-height: 340px;
+  padding: 22px;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.robotStage {
+  place-items: center;
+  background-image: radial-gradient(circle at 50% 62%, rgba(255, 107, 44, 0.18), transparent 60%);
+}
+
+.robotScale {
+  transform: scale(2);
+}
+
+.shot {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius);
+}
+
+.caption {
+  max-width: 52ch;
+  font-size: 14.5px;
+  color: var(--muted);
+}
+
+/* ---------- Closing ---------- */
+.closing {
+  padding-block: clamp(64px, 9vw, 128px);
+  border-top: 1px solid var(--line);
+}
+
+.closingInner {
+  display: grid;
+  gap: 16px;
+  justify-items: start;
+}
+
+/* ---------- Small screens ---------- */
+@media (max-width: 860px) {
+  .heroGrid,
+  .storyGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Phones: copy at the top, the black hole in the free space below it. */
+  .hero {
+    align-items: start;
+    min-height: 100svh;
+    padding-top: 36px;
+    padding-bottom: 56svh;
+  }
+
+  .scrim {
+    background: linear-gradient(180deg, rgba(5, 8, 17, 0.9) 0%, rgba(5, 8, 17, 0.6) 40%, transparent 58%);
+  }
+
+  .bento {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .card {
+    grid-column: auto;
+  }
+
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .isoScene {
+    height: 320px;
+  }
+
+  .isoStack {
+    width: 150px;
+    height: 150px;
+  }
+
+  .plateName {
+    font-size: 1rem;
+  }
+}
+
+/* ======================================================================================================
+   Motion. Only for visitors who haven't asked their system to reduce motion.
+   ====================================================================================================== */
+@media (prefers-reduced-motion: no-preference) {
+  /* Headline letters flip in one after another when the page loads. */
+  .letter {
+    animation: flip-in 0.7s var(--ease-out) calc(var(--i) * 45ms + 150ms) both;
+  }
+
+}
+
+/* Scroll-driven motion: browsers that support it, without reduced motion. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* The top bar fills as the whole page scrolls. */
+    .progress {
+      display: block;
+      animation: fill-bar linear both;
+      animation-timeline: scroll(root block);
+    }
+
+    /* Section titles wipe in from left to right as they appear. */
+    .sectionTitle {
+      animation: wipe linear both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 30%;
+    }
+
+    /* As the hero scrolls away, the space scene zooms towards you and fades. */
+    .space {
+      animation: zoom-away linear both;
+      animation-timeline: view();
+      animation-range: exit 0% exit 100%;
+    }
+
+    /* Cards rise into place as they enter the screen. */
+    .card {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 5% cover 30%;
+    }
+
+    /* Counters count up as they enter the screen. The HTML number is hidden only here, where the animated
+       counter is guaranteed to work. */
+    .statValue {
+      counter-reset: count var(--count);
+      animation: count-up linear both;
+      animation-timeline: view();
+      animation-range: entry 20% cover 45%;
+    }
+
+    .statValue::after {
+      content: counter(count);
+    }
+
+    .statText {
+      display: none;
+    }
+  }
+
+  /* Pinned scenes need room; on phones they play inline instead. */
+  @media (prefers-reduced-motion: no-preference) and (min-width: 861px) {
+    /* The stack scene stays pinned for three screens of scrolling while the stack explodes. */
+    .storySection {
+      height: 320vh;
+      view-timeline: --story block;
+    }
+
+    .storySticky {
+      position: sticky;
+      top: var(--header-height);
+      height: calc(100dvh - var(--header-height));
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      align-items: center;
+      padding-block: 0;
+    }
+
+    .isoStack {
+      animation: explode linear both;
+      animation-timeline: --story;
+      animation-range: contain 0% contain 100%;
+    }
+
+    /* The request appears once the stack is open, then drops through it (--orb runs 4 to 0 in explode). */
+    .orb {
+      animation: orb-show linear both;
+      animation-timeline: --story;
+      animation-range: contain 0% contain 100%;
+    }
+
+    /* Each plate flashes as the orb passes through it: top plate first. */
+    .plate {
+      animation: plate-hit linear both;
+      animation-timeline: --story;
+    }
+
+    .plate:nth-child(1) {
+      animation-range: contain 32% contain 48%;
+    }
+
+    .plate:nth-child(2) {
+      animation-range: contain 47% contain 63%;
+    }
+
+    .plate:nth-child(3) {
+      animation-range: contain 62% contain 78%;
+    }
+
+    .plate:nth-child(4) {
+      animation-range: contain 77% contain 93%;
+    }
+
+    .plate:nth-child(5) {
+      animation-range: contain 92% contain 100%;
+    }
+
+    /* Each step lights up during its third of the scene. */
+    .step {
+      animation: step-focus linear both;
+      animation-timeline: --story;
+    }
+
+    .step:nth-child(1) {
+      animation-range: contain 0% contain 40%;
+    }
+
+    .step:nth-child(2) {
+      animation-range: contain 30% contain 70%;
+    }
+
+    .step:nth-child(3) {
+      animation-range: contain 60% contain 100%;
+    }
+
+    /* The gallery stays pinned and slides sideways while you scroll down. */
+    .gallerySection {
+      height: 300vh;
+      view-timeline: --gallery block;
+    }
+
+    .gallerySticky {
+      position: sticky;
+      top: var(--header-height);
+      height: calc(100dvh - var(--header-height));
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      align-content: center;
+      padding-block: 0;
+      overflow: hidden;
+    }
+
+    .galleryViewport {
+      overflow: visible;
+      scroll-snap-type: none;
+    }
+
+    .galleryTrack {
+      animation: pan linear both;
+      animation-timeline: --gallery;
+      animation-range: contain 0% contain 100%;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) and (max-width: 860px) {
+    /* Phones: the stack explodes as it passes through the screen, without pinning. */
+    .isoStack {
+      animation: explode linear both;
+      animation-timeline: view();
+      animation-range: cover 10% cover 60%;
+    }
+  }
+}
+
+/* ---------- Keyframes ---------- */
+@keyframes flip-in {
+  from {
+    opacity: 0;
+    transform: translateY(-0.4em) rotateX(90deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes zoom-away {
+  to {
+    opacity: 0;
+    transform: scale(1.18) translateY(-40px);
+  }
+}
+
+@keyframes wipe {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes fill-bar {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(48px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes count-up {
+  from {
+    --count: 0;
+  }
+  to {
+    --count: var(--to);
+  }
+}
+
+/* First the layers pull apart and the stack starts to turn; then they fan out into a staircase while the request
+   orb drops from the top layer to the bottom one. */
+@keyframes explode {
+  0% {
+    --gap: 30px; /* open enough at the start for every plate's name to show */
+    --fan: 0;
+    --rx: 58deg;
+    --rz: -45deg;
+    --orb: 4;
+  }
+  40% {
+    --gap: 66px;
+    --fan: 0;
+    --rx: 55deg;
+    --rz: -34deg;
+    --orb: 4;
+  }
+  100% {
+    --gap: 66px;
+    --fan: 1;
+    --rx: 50deg;
+    --rz: -16deg;
+    --orb: 0;
+  }
+}
+
+@keyframes orb-show {
+  0%,
+  36% {
+    opacity: 0;
+  }
+  44%,
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes plate-hit {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(255, 244, 228, 0), 0 0 0 0 var(--c);
+  }
+  50% {
+    box-shadow: 0 0 0 2px rgba(255, 244, 228, 0.9), 0 0 34px 10px var(--c);
+  }
+}
+
+@keyframes step-focus {
+  0%,
+  100% {
+    opacity: 0.35;
+    border-left-color: var(--line);
+  }
+  30%,
+  70% {
+    opacity: 1;
+    border-left-color: #ff6b2c;
+  }
+}
+
+/* Slide the track left until its last card reaches the right edge (never further right than the start). */
+@keyframes pan {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(min(0px, calc(-100% + 100vw - 2 * var(--gutter))));
+  }
+}

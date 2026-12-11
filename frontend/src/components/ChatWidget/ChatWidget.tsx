@@ -77,6 +77,12 @@ export const ACTS: ReadonlyArray<{ id: Exclude<RobotAct, 'none'>; ms: number; li
   { id: 'robot', ms: 3000, line: 'Beep boop. Robot dance!' },
   { id: 'jump', ms: 2400, line: 'Woohoo!' },
   { id: 'spin', ms: 1800, line: 'Wheee!' },
+  { id: 'moonwalk', ms: 2600, line: 'Smooth, right?' },
+  { id: 'bow', ms: 2200, line: 'Thank you, thank you.' },
+  { id: 'shrug', ms: 2000, line: 'Hmm. Ask me something?' },
+  { id: 'flip', ms: 2000, line: 'Backflip! Nailed it.' },
+  { id: 'floss', ms: 2800, line: 'Floss time!' },
+  { id: 'salute', ms: 1800, line: 'Reporting for duty!' },
 ];
 
 /** After pointing at the Send note button, wait at least this long before pointing at it again. */

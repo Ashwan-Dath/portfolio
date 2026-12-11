@@ -4,6 +4,8 @@
  * components/Guestbook/Guestbook.tsx
  * The guestbook form, the request journey chart and the latest notes. This is the page's signature moment:
  * the visitor sends a note and watches it pass through every layer of the stack with real timings.
+ * It also owns the hero's two-column layout: the copy (passed in by Hero) and the chart on the left, the form
+ * and the notes on the right. On phones it is one column: copy, form, chart, notes.
  *
  * React 19 features on show:
  * - useActionState runs the form submission and gives us `isPending` while it is in flight.
@@ -20,6 +22,7 @@ import {
   useRef,
   useState,
   type FormEvent,
+  type ReactNode,
 } from 'react';
 import { isCreateNoteResponse, isRelayError } from '@/lib/api-guards';
 import { GUESTBOOK_LIMITS, type Note } from '@/lib/api-types';
@@ -79,9 +82,11 @@ type GuestbookProps = {
   backendAvailable: boolean;
   /** True when no API is configured: timings are simulated and notes aren't saved. */
   demo: boolean;
+  /** The hero copy, shown on the left above the timing chart. */
+  copy?: ReactNode;
 };
 
-export function Guestbook({ initialNotes, backendAvailable, demo }: GuestbookProps) {
+export function Guestbook({ initialNotes, backendAvailable, demo, copy }: GuestbookProps) {
   // Notes the server has confirmed.
   const [notes, setNotes] = useState<Note[]>(initialNotes);
   // Confirmed notes plus the one being sent. React drops the optimistic note when the action ends;
@@ -201,127 +206,134 @@ export function Guestbook({ initialNotes, backendAvailable, demo }: GuestbookPro
   }
 
   return (
-    <div id="guestbook" className={styles.card}>
-      <div className={styles.head}>
-        <h2 className={styles.title}>Leave a note and follow it through the stack</h2>
-        {demo && (
-          <p className={styles.notice}>
-            Demo mode: the API isn&apos;t connected yet, so the API timings are simulated and notes aren&apos;t saved.
-          </p>
-        )}
-        {!demo && !backendAvailable && (
-          <p className={styles.notice}>The guestbook API is waking up. Your note may take a few seconds.</p>
-        )}
+    <div className={`container ${styles.layout}`}>
+      <div className={styles.left}>
+        {copy}
+        <div ref={journeyRef} className={styles.journeyPanel}>
+          <RequestJourney state={journeyView} />
+        </div>
       </div>
 
-      {/* noValidate: we show our own clear messages instead of the browser's default bubbles. */}
-      <form className={styles.form} noValidate data-xray-label="useActionState and useOptimistic" onSubmit={handleSubmit}>
-        <div className="field">
-          <label className="field-label" htmlFor={nameId}>
-            Name
-          </label>
-          <input
-            ref={nameRef}
-            id={nameId}
-            name="name"
-            className="input"
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-            maxLength={GUESTBOOK_LIMITS.nameMax}
-            autoComplete="name"
-            placeholder="How should I credit you?"
-            required
-            aria-invalid={fieldError === 'name' || undefined}
-            aria-describedby={fieldError === 'name' ? errorId : undefined}
-          />
+      <div className={styles.right}>
+        <div id="guestbook" className={styles.card}>
+          <div className={styles.head}>
+            <h2 className={styles.title}>Leave a note and follow it through the stack</h2>
+            {demo && (
+              <p className={styles.notice}>
+                Demo mode: the API isn&apos;t connected yet, so the API timings are simulated and notes aren&apos;t saved.
+              </p>
+            )}
+            {!demo && !backendAvailable && (
+              <p className={styles.notice}>The guestbook API is waking up. Your note may take a few seconds.</p>
+            )}
+          </div>
+
+          {/* noValidate: we show our own clear messages instead of the browser's default bubbles. */}
+          <form className={styles.form} noValidate data-xray-label="useActionState and useOptimistic" onSubmit={handleSubmit}>
+            <div className="field">
+              <label className="field-label" htmlFor={nameId}>
+                Name
+              </label>
+              <input
+                ref={nameRef}
+                id={nameId}
+                name="name"
+                className="input"
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+                maxLength={GUESTBOOK_LIMITS.nameMax}
+                autoComplete="name"
+                placeholder="How should I credit you?"
+                required
+                aria-invalid={fieldError === 'name' || undefined}
+                aria-describedby={fieldError === 'name' ? errorId : undefined}
+              />
+            </div>
+
+            <div className="field">
+              <label className="field-label" htmlFor={messageId}>
+                Message
+              </label>
+              <textarea
+                ref={messageRef}
+                id={messageId}
+                name="message"
+                className="input"
+                rows={3}
+                value={message}
+                onChange={(event) => setMessage(event.target.value)}
+                maxLength={GUESTBOOK_LIMITS.messageMax}
+                placeholder="Say hello, or tell me what caught your eye"
+                required
+                aria-invalid={fieldError === 'message' || undefined}
+                aria-describedby={fieldError === 'message' ? `${countId} ${errorId}` : countId}
+              />
+              <p id={countId} className={styles.count}>
+                {message.length} / {GUESTBOOK_LIMITS.messageMax}
+              </p>
+            </div>
+
+            {/* Honeypot field: invisible and unreachable by keyboard, so only bots fill it in. */}
+            <div className="visually-hidden" aria-hidden="true">
+              <label htmlFor={`${nameId}-${HONEYPOT_FIELD}`}>Leave this field empty</label>
+              <input
+                id={`${nameId}-${HONEYPOT_FIELD}`}
+                name={HONEYPOT_FIELD}
+                type="text"
+                tabIndex={-1}
+                autoComplete="off"
+                defaultValue=""
+              />
+            </div>
+
+            {errorMessage && (
+              <p id={errorId} className={styles.error} role="alert">
+                {errorMessage}
+              </p>
+            )}
+
+            <div className={styles.actions}>
+              {/*
+                aria-disabled instead of disabled: a disabled button loses keyboard focus (the browser moves it to
+                the page), so keyboard users would lose their place. handleSubmit ignores presses while sending.
+              */}
+              <button
+                type="submit"
+                className="btn btn-primary"
+                aria-disabled={isPending || undefined}
+                data-guide-target="send-note"
+              >
+                {isPending ? 'Sending' : 'Send note'}
+              </button>
+            </div>
+          </form>
+
+          <XrayPanel entry={getXrayEntry('guestbook')} demo={demo} />
         </div>
 
-        <div className="field">
-          <label className="field-label" htmlFor={messageId}>
-            Message
-          </label>
-          <textarea
-            ref={messageRef}
-            id={messageId}
-            name="message"
-            className="input"
-            rows={3}
-            value={message}
-            onChange={(event) => setMessage(event.target.value)}
-            maxLength={GUESTBOOK_LIMITS.messageMax}
-            placeholder="Say hello, or tell me what caught your eye"
-            required
-            aria-invalid={fieldError === 'message' || undefined}
-            aria-describedby={fieldError === 'message' ? `${countId} ${errorId}` : countId}
-          />
-          <p id={countId} className={styles.count}>
-            {message.length} / {GUESTBOOK_LIMITS.messageMax}
-          </p>
+        <div className={styles.notesBlock} data-xray-label={demo ? 'Sample notes in demo mode' : 'PostgreSQL, cached for 60 s'}>
+          <h3 className={styles.notesTitle}>{demo ? 'Latest notes (samples)' : 'Latest notes'}</h3>
+          {optimisticNotes.length === 0 ? (
+            <p className={styles.empty}>No notes yet. Be the first to leave one.</p>
+          ) : (
+            <ul className={styles.notes}>
+              {optimisticNotes.map((note) => {
+                const pending = note.id.startsWith(PENDING_PREFIX);
+                return (
+                  <li key={note.id} className={pending ? `${styles.note} ${styles.pending}` : styles.note}>
+                    {/* React escapes text, so a message containing <b> or <script> shows as plain characters. */}
+                    <p className={styles.message}>{note.message}</p>
+                    <p className={styles.meta}>
+                      {note.name},{' '}
+                      {pending ? 'sending' : <time dateTime={note.createdAt}>{formatDate(note.createdAt)}</time>}
+                    </p>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
         </div>
-
-        {/* Honeypot field: invisible and unreachable by keyboard, so only bots fill it in. */}
-        <div className="visually-hidden" aria-hidden="true">
-          <label htmlFor={`${nameId}-${HONEYPOT_FIELD}`}>Leave this field empty</label>
-          <input
-            id={`${nameId}-${HONEYPOT_FIELD}`}
-            name={HONEYPOT_FIELD}
-            type="text"
-            tabIndex={-1}
-            autoComplete="off"
-            defaultValue=""
-          />
-        </div>
-
-        {errorMessage && (
-          <p id={errorId} className={styles.error} role="alert">
-            {errorMessage}
-          </p>
-        )}
-
-        <div className={styles.actions}>
-          {/*
-            aria-disabled instead of disabled: a disabled button loses keyboard focus (the browser moves it to
-            the page), so keyboard users would lose their place. handleSubmit ignores presses while sending.
-          */}
-          <button
-            type="submit"
-            className="btn btn-primary"
-            aria-disabled={isPending || undefined}
-            data-guide-target="send-note"
-          >
-            {isPending ? 'Sending' : 'Send note'}
-          </button>
-        </div>
-      </form>
-
-      <div ref={journeyRef} className={styles.journeyAnchor}>
-        <RequestJourney state={journeyView} />
       </div>
-
-      <div className={styles.notesBlock} data-xray-label={demo ? 'Sample notes in demo mode' : 'PostgreSQL, cached for 60 s'}>
-        <h3 className={styles.notesTitle}>{demo ? 'Latest notes (samples)' : 'Latest notes'}</h3>
-        {optimisticNotes.length === 0 ? (
-          <p className={styles.empty}>No notes yet. Be the first to leave one.</p>
-        ) : (
-          <ul className={styles.notes}>
-            {optimisticNotes.map((note) => {
-              const pending = note.id.startsWith(PENDING_PREFIX);
-              return (
-                <li key={note.id} className={pending ? `${styles.note} ${styles.pending}` : styles.note}>
-                  {/* React escapes text, so a message containing <b> or <script> shows as plain characters. */}
-                  <p className={styles.message}>{note.message}</p>
-                  <p className={styles.meta}>
-                    {note.name},{' '}
-                    {pending ? 'sending' : <time dateTime={note.createdAt}>{formatDate(note.createdAt)}</time>}
-                  </p>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </div>
-
-      <XrayPanel entry={getXrayEntry('guestbook')} demo={demo} />
     </div>
   );
 }
