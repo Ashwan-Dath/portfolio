@@ -10,6 +10,14 @@
 
 **Spec:** None separate. On 2026-10-30 the user chose to skip the design document and go straight to this plan; the Design Summary below records every decision from that conversation and is the spec.
 
+## Revisions
+
+- **2026-11-08 (frontend first):** frontend built ahead of the backend, with a demo mode when `BACKEND_URL` is empty. Rulings are in the progress ledger.
+- **2026-12-11 (region and order):**
+  - Neon lives in **AWS Asia Pacific 1 (Singapore)**, so Cloud Run moves to **`asia-southeast1`** (Singapore) and Vercel functions to **`sin1`**, replacing `us-central1` below.
+  - The backend is built and run **locally first**; the Cloud Run deploy (Task 12) comes at go-live.
+  - An **AI chat endpoint** (`/v1/chat`, answers grounded in the profile, rate-limited in Postgres) is added after the core backend, once the AI provider and key are chosen.
+
 ## Design Summary
 
 **Audience:** recruiters (often non-technical) and the engineers they forward the link to. Instead of a bio, the site shows the work running.

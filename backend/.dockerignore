@@ -1,0 +1,10 @@
+# backend/.dockerignore
+# Files Docker never copies into the image: installed packages (reinstalled inside), build output,
+# tests, secrets and docs.
+node_modules
+dist
+test
+coverage
+.env
+.env.*
+*.md

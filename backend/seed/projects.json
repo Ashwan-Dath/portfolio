@@ -1,0 +1,32 @@
+[
+  {
+    "slug": "this-portfolio",
+    "title": "This portfolio",
+    "summary": "Next.js front end and an Express API on Cloud Run, with PostgreSQL full-text search and a live request trace.",
+    "tech": ["Next.js", "React", "TypeScript", "Node.js", "Express", "PostgreSQL", "Cloud Run"],
+    "repoUrl": "https://github.com/Ashwan-Dath/portfolio",
+    "liveUrl": null,
+    "year": 2026,
+    "sortOrder": 1
+  },
+  {
+    "slug": "sample-booking-dashboard",
+    "title": "Sample project: booking dashboard",
+    "summary": "Placeholder. Replace this with a real project from your work.",
+    "tech": ["React", "Node.js", "MySQL"],
+    "repoUrl": null,
+    "liveUrl": null,
+    "year": 2025,
+    "sortOrder": 2
+  },
+  {
+    "slug": "sample-payments-api",
+    "title": "Sample project: payments API",
+    "summary": "Placeholder. Replace this with a real project from your work.",
+    "tech": ["Java", "Spring Boot", "AWS"],
+    "repoUrl": null,
+    "liveUrl": null,
+    "year": 2024,
+    "sortOrder": 3
+  }
+]

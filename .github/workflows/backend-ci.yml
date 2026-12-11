@@ -1,0 +1,60 @@
+# .github/workflows/backend-ci.yml
+#
+# CI for the Express API: on every push or pull request that touches the backend, install the packages,
+# type-check, run the tests and compile. Same idea as frontend-ci.yml (read that file for a line-by-line
+# explanation of the workflow format).
+# Deploying to Cloud Run is a separate workflow, added at go-live.
+
+name: Backend CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'backend/**'
+      - '.github/workflows/backend-ci.yml'
+  pull_request:
+    paths:
+      - 'backend/**'
+      - '.github/workflows/backend-ci.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: backend-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Type check, test and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      # Exact versions from package-lock.json (create it once with `npm install` and commit it).
+      - name: Install packages
+        run: npm ci
+
+      - name: Type check
+        run: npm run typecheck
+
+      # The tests use in-memory fakes, so no database is needed here.
+      - name: Unit tests
+        run: npm test
+
+      - name: Compile
+        run: npm run build

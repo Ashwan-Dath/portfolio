@@ -1,0 +1,35 @@
+// tsconfig.json
+// TypeScript settings for the Express API (used by `npm run typecheck`, the tests and the editor).
+// tsconfig.build.json extends this file for the production build into dist/.
+{
+  "compilerOptions": {
+    // Node.js 24 understands modern JavaScript, so no down-compiling is needed.
+    "target": "ES2023",
+    "lib": ["ES2023"],
+    // Real ES modules for Node.js: imports of our own files end in .js (TypeScript maps them to the .ts source).
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    // Only Node's own types are global (no browser `window` or `document` here).
+    "types": ["node"],
+
+    // Strictness: catch nulls, implicit any and unchecked array access (arr[0] may be undefined).
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    // Only TypeScript syntax that can simply be erased (no enums, namespaces or constructor parameter properties).
+    "erasableSyntaxOnly": true,
+
+    // Lets `import express from 'express'` work with packages written in CommonJS.
+    "esModuleInterop": true,
+    // Every file must make sense on its own (how tsx and Vitest compile files one at a time).
+    "isolatedModules": true,
+    // Allows importing .json files with types.
+    "resolveJsonModule": true,
+    // Skip type-checking inside node_modules: faster, and library types are not ours to fix.
+    "skipLibCheck": true,
+    // Source maps let error stack traces point at the .ts lines, not the compiled .js.
+    "sourceMap": true,
+    "outDir": "dist"
+  },
+  // Type-check the app, the tests and the test config.
+  "include": ["src", "test", "vitest.config.ts"]
+}

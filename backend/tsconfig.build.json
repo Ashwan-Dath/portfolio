@@ -1,0 +1,11 @@
+// tsconfig.build.json
+// The production build (`npm run build`): compiles only src/ into dist/, which the Docker image runs.
+// Tests are left out, so they never ship.
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist"
+  },
+  "include": ["src"]
+}

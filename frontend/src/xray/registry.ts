@@ -73,6 +73,9 @@ export const xrayRegistry: XrayEntry[] = [
       { label: 'Reduced-motion hook', path: 'frontend/src/hooks/usePrefersReducedMotion.ts' },
       { label: 'Route handler', path: 'frontend/src/app/api/guestbook/route.ts' },
       { label: 'API relay and timings', path: 'frontend/src/lib/relay.ts' },
+      { label: 'Express guestbook routes', path: 'backend/src/guestbook/guestbook.routes.ts' },
+      { label: 'Guestbook SQL', path: 'backend/src/guestbook/guestbook.repository.ts' },
+      { label: 'Database schema', path: 'backend/migrations/001_init.sql' },
     ],
   },
   {
@@ -88,6 +91,8 @@ export const xrayRegistry: XrayEntry[] = [
       { label: 'Search hook', path: 'frontend/src/hooks/useProjectSearch.ts' },
       { label: 'Debounce hook', path: 'frontend/src/hooks/useDebouncedValue.ts' },
       { label: 'Route handler', path: 'frontend/src/app/api/projects/route.ts' },
+      { label: 'Search query builder', path: 'backend/src/lib/tsquery.ts' },
+      { label: 'Full-text search SQL', path: 'backend/src/projects/projects.repository.ts' },
     ],
   },
 ];

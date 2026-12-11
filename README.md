@@ -1,18 +1,20 @@
 # Full-stack portfolio
 
+[![Frontend CI](https://github.com/Ashwan-Dath/portfolio/actions/workflows/frontend-ci.yml/badge.svg)](https://github.com/Ashwan-Dath/portfolio/actions/workflows/frontend-ci.yml)
+
 A portfolio that proves full-stack skills by running them. Recruiters see a polished site. Switch on **X-ray** (the button, or press `X`) and the page turns into a blueprint that labels every part and shows which React hooks, Next.js features and files power it. Leave a guestbook note and a timing chart traces it through every layer: browser, Next.js, network, Express and PostgreSQL.
 
 ## What's in this repo
 
 ```
 frontend/   Next.js 16 site (App Router, React 19, TypeScript, CSS Modules). Deployed by Vercel.
-backend/    Express API + PostgreSQL. Not built yet; the frontend runs in demo mode until it is.
+backend/    Express API (Node.js, TypeScript) + PostgreSQL on Neon. Runs locally; deploys to Cloud Run at go-live.
 docs/       The build plan and design previews.
 ```
 
 ### Demo mode
 
-When `BACKEND_URL` is not set, the site runs in **demo mode**: it uses the sample notes and projects in `frontend/src/content/demo-data.ts`, and the route handlers simulate the API's timings (the page says so wherever those numbers appear). Notes are not saved in demo mode. Once the Express API exists, set `BACKEND_URL` and `INTERNAL_API_KEY` and everything switches to the real backend.
+When `BACKEND_URL` is not set, the site runs in **demo mode**: it uses the sample notes and projects in `frontend/src/content/demo-data.ts`, and the route handlers simulate the API's timings (the page says so wherever those numbers appear). Notes are not saved in demo mode. Set `BACKEND_URL` and `INTERNAL_API_KEY` (see "Run the backend on your laptop") and everything switches to the real backend.
 
 ## Run the frontend on your laptop
 
@@ -39,6 +41,41 @@ Other scripts:
 npm start            # serve the production build from `npm run build` (http://localhost:3000)
 npm run test:watch   # re-run the tests automatically every time you save a file
 ```
+
+> **Setting up on a new laptop?** Follow **[SETUP.md](SETUP.md)**: a detailed step-by-step guide covering installing tools, connecting Neon, creating the tables, running both apps, checking everything works, and troubleshooting.
+
+## Run the backend on your laptop
+
+The API (Express + PostgreSQL on Neon) runs locally first; it moves to Google Cloud Run at go-live.
+
+1. **Install and configure** (in a terminal):
+   ```bash
+   cd backend
+   npm install                # first time only; commit the package-lock.json it creates
+   copy .env.example .env     # Windows (macOS/Linux: cp .env.example .env)
+   ```
+   Open `backend/.env` and fill in:
+   - `DATABASE_URL`: your Neon connection string (Neon → project → **Connect**, pooled).
+   - `INTERNAL_API_KEY` and `IP_HASH_SALT`: generate each with
+     `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`.
+2. **Create the tables and load your projects** (edit `backend/seed/projects.json` first if you like):
+   ```bash
+   npm run migrate            # creates the tables (safe to run again)
+   npm run seed               # loads seed/projects.json (safe to run again)
+   ```
+3. **Start the API:** `npm run dev`. It listens on http://localhost:8080, and
+   http://localhost:8080/health should show `{"status":"ok"}`.
+4. **Point the website at it.** Create `frontend/.env.local` containing:
+   ```
+   BACKEND_URL=http://localhost:8080
+   INTERNAL_API_KEY=<the same value as in backend/.env>
+   ```
+   Restart the frontend (`npm run dev` in `frontend`). Demo mode switches off: notes are saved in Neon,
+   and search uses PostgreSQL.
+
+Backend checks: `npm test`, `npm run typecheck` and `npm run build` in `backend`.
+
+**Hide a note** (moderation): in Neon's SQL Editor, run `UPDATE guestbook_notes SET is_hidden = true WHERE id = 123;`.
 
 ## Make it yours
 

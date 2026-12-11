@@ -1,0 +1,112 @@
+# .github/workflows/frontend-ci.yml
+#
+# A GitHub Actions "workflow": instructions GitHub runs on its own computers when something happens
+# in this repository. GitHub finds every .yml file in .github/workflows/ automatically.
+#
+# This one is CI ("continuous integration") for the Next.js front end: on every push or pull request that
+# touches the front end, it installs the packages and runs the same checks you run on your laptop
+# (lint, type check, tests, production build). A green tick means the code works; a red cross means
+# something broke, and the log shows exactly which step and why.
+#
+# Deploying is not done here: Vercel deploys the front end by itself whenever main changes.
+
+# The name shown in the Actions tab and next to each commit.
+name: Frontend CI
+
+# ---------------------------------------------------------------------------------------------------
+# WHEN to run ("triggers").
+# ---------------------------------------------------------------------------------------------------
+on:
+  # Every push to main...
+  push:
+    branches: [main]
+    # ...but only if it changed the front end or this workflow file. A backend-only change
+    # won't waste time re-checking the front end.
+    paths:
+      - 'frontend/**'
+      - '.github/workflows/frontend-ci.yml'
+
+  # Every pull request (a proposed change from another branch), with the same path filter.
+  # Its result appears on the pull request page before you merge.
+  pull_request:
+    paths:
+      - 'frontend/**'
+      - '.github/workflows/frontend-ci.yml'
+
+  # Adds a "Run workflow" button in the Actions tab, so you can start it by hand.
+  workflow_dispatch:
+
+# If you push twice in quick succession, cancel the older run for the same branch: only the newest
+# code matters, and it saves your free minutes.
+concurrency:
+  group: frontend-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# What this workflow may do with your repository. It only needs to read the code.
+# Giving the smallest permission is a good security habit.
+permissions:
+  contents: read
+
+# ---------------------------------------------------------------------------------------------------
+# WHAT to run. A workflow has one or more "jobs"; each job runs on a fresh virtual machine.
+# ---------------------------------------------------------------------------------------------------
+jobs:
+  check:
+    # The name shown for this job in the Actions tab and on pull requests.
+    name: Lint, type check, test and build
+
+    # The machine ("runner") GitHub lends us: a clean Ubuntu Linux computer, thrown away afterwards.
+    runs-on: ubuntu-latest
+
+    # Stop the job if it hangs, instead of burning minutes.
+    timeout-minutes: 15
+
+    # Every `run:` step below starts in the frontend folder (the repo also holds the backend later).
+    defaults:
+      run:
+        working-directory: frontend
+
+    # Environment variables for every step.
+    env:
+      # Don't send anonymous usage data to the Next.js team from CI.
+      NEXT_TELEMETRY_DISABLED: 1
+      # BACKEND_URL is deliberately NOT set, so the build runs in demo mode. This also proves the site
+      # builds even when the API is unreachable.
+
+    # The steps run one after another. If one fails, the rest are skipped and the run turns red.
+    steps:
+      # 1. Download this repository's code onto the runner. `uses:` runs a ready-made "action"
+      #    published by someone else (here GitHub itself); @v5 pins its major version.
+      - name: Check out the code
+        uses: actions/checkout@v5
+
+      # 2. Install Node.js 24 (the version in package.json "engines", and the one Vercel uses).
+      #    `cache: npm` keeps downloaded packages between runs, so later runs install much faster.
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      # 3. Install the exact package versions from package-lock.json. `npm ci` (not `npm install`)
+      #    never changes the lockfile, so CI tests exactly what you committed.
+      #    `run:` executes a shell command on the runner.
+      - name: Install packages
+        run: npm ci
+
+      # 4. ESLint: catches bugs and React/Next.js mistakes.
+      - name: Lint
+        run: npm run lint
+
+      # 5. TypeScript: catches type errors (wrong props, missing fields, null mistakes).
+      - name: Type check
+        run: npm run typecheck
+
+      # 6. Vitest: runs every *.test.ts(x) file.
+      - name: Unit tests
+        run: npm test
+
+      # 7. A full production build, exactly what Vercel runs. If this passes, the deploy will too.
+      - name: Production build
+        run: npm run build
