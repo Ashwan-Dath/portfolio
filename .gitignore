@@ -16,9 +16,9 @@ backend/dist/
 coverage/
 
 # Environment files hold secrets. Only the committed .env.example templates are allowed.
-# .env
-# .env.*
-# !.env.example
+.env
+.env.*
+!.env.example
 
 # TypeScript incremental build cache
 *.tsbuildinfo
