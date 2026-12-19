@@ -14,12 +14,10 @@ import { pointerRatio } from '@/lib/pointer';
 
 type PointerGlowProps = {
   className?: string;
-  /** Shown as a label while X-ray mode is on. */
-  xrayLabel?: string;
   children: ReactNode;
 };
 
-export function PointerGlow({ className, xrayLabel, children }: PointerGlowProps) {
+export function PointerGlow({ className, children }: PointerGlowProps) {
   const ref = useRef<HTMLDivElement>(null);
   const frame = useRef(0);
 
@@ -53,7 +51,6 @@ export function PointerGlow({ className, xrayLabel, children }: PointerGlowProps
       className={className}
       onPointerMove={handleMove}
       onPointerLeave={handleLeave}
-      data-xray-label={xrayLabel}
     >
       {children}
     </div>

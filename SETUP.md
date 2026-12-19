@@ -132,7 +132,7 @@ Browser ──► Frontend (Next.js) ──► Backend API (Express) ──► D
 
 | Part | Folder | What it does |
 |---|---|---|
-| **Frontend** | `frontend/` | The website: hero, guestbook with the timing chart, project search, X-ray mode, the 3D robot. |
+| **Frontend** | `frontend/` | The website: hero, guestbook with the timing chart, project search, light/dark theme, the UI Lab, the 3D robot. |
 | **Backend** | `backend/` | The API: saves and lists guestbook notes, searches projects, measures its own timings. |
 | **Database** | Neon (cloud) | PostgreSQL with two tables: `projects` and `guestbook_notes`. |
 
@@ -294,7 +294,7 @@ This creates the tables from `backend/migrations/001_init.sql`. Expected output 
 npm run seed
 ```
 
-This loads your projects from `backend/seed/projects.json`. Expected output: **`Seeded 3 projects.`** It's also safe to run again; it updates existing projects and removes ones you deleted from the file.
+This loads your projects from `backend/seed/projects.json`. Expected output: **`Seeded 3 projects.`** It's also safe to run again: it adds or updates the projects in the file and never deletes anything, so projects you add directly in Neon stay.
 
 ### Check it in Neon
 
@@ -378,7 +378,7 @@ Open **http://localhost:3000** and go through this list:
 | 6 | Note is in the database | In Neon's SQL Editor: `SELECT id, name, message, created_at FROM guestbook_notes ORDER BY id DESC;` |
 | 7 | Rate limit | Send 4 notes within 10 minutes. The 4th is refused with "You can leave 3 notes every 10 minutes". |
 | 8 | Survives reload | Reload the page. Your notes are still listed (the list can take up to 60 seconds to refresh, because the page is cached). |
-| 9 | X-ray mode | Press **X** (or click the X-ray button). The page turns into a blueprint and each part shows what powers it. |
+| 9 | Theme | Click the **Light / Dark** switch in the header. The choice is remembered; without one, the site follows your system setting. |
 | 10 | Robot | The robot walks in, greets you, roams, performs moves, and points at **Send note** when the form is in view. Click it to chat. |
 
 If any check fails, see [Troubleshooting](#14-troubleshooting).
@@ -448,10 +448,9 @@ Then open http://localhost:3000. Stop either one with **Ctrl+C**.
 | Your projects (real data) | `backend/seed/projects.json`, then run `npm run seed` |
 | Projects and notes shown in demo mode | `frontend/src/content/demo-data.ts` |
 | What the robot says and does | `frontend/src/components/ChatWidget/ChatWidget.tsx` (`GREETING_LINES`, `TALK_LINES`, `ACTS`, `GUIDE_LINES`) |
-| Colours, fonts, X-ray theme | `frontend/src/app/globals.css` (tokens at the top) |
-| What X-ray says about each part | `frontend/src/xray/registry.ts` |
+| Colours, fonts, dark theme | `frontend/src/app/globals.css` (tokens at the top) |
 
-Set `repoUrl` in `site.ts` to `https://github.com/Ashwan-Dath/portfolio`, because X-ray's "Code" links point there.
+Set `repoUrl` in `site.ts` to `https://github.com/Ashwan-Dath/portfolio`, because the Stack section's "Code" links point there.
 
 ---
 
@@ -506,4 +505,4 @@ Not done yet. Each step will get its own detailed guide when we get there.
 2. **Google Cloud.** Create an account and project, add a billing card, and set a **$1 budget alert**. Install the gcloud CLI.
 3. **Backend on Cloud Run** (Singapore, `asia-southeast1`). A GitHub Actions workflow builds the Docker image, runs `migrate` and `seed`, and deploys. The secrets (`DATABASE_URL`, `INTERNAL_API_KEY`, `IP_HASH_SALT`) live in Google Secret Manager, never in GitHub.
 4. **Frontend on Vercel.** Import the repo with Root Directory `frontend`, function region **Singapore (`sin1`)**, and set `BACKEND_URL` (the Cloud Run URL) and `INTERNAL_API_KEY` in Vercel's settings.
-5. **Make the repo public** once your real details are in, so X-ray's "Code" links work for visitors.
+5. **Make the repo public** once your real details are in, so the "Code" links work for visitors.

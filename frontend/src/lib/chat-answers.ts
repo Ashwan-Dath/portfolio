@@ -57,7 +57,7 @@ const TOPIC_KEYWORDS: ReadonlyArray<[Exclude<ChatTopic, 'skill' | 'unknown'>, st
   ['experience', ['experience', 'job', 'jobs', 'work history', 'worked', 'company', 'companies', 'years', 'career', 'role', 'background']],
   ['projects', ['project', 'projects', 'built', 'build', 'portfolio', 'apps', 'examples']],
   ['stack', ['stack', 'tech', 'technology', 'technologies', 'skills', 'skill', 'tools', 'languages', 'frameworks']],
-  ['demo', ['demo', 'guestbook', 'note', 'x-ray', 'xray', 'how does this site work', 'this site']],
+  ['demo', ['demo', 'guestbook', 'note', 'how does this site work', 'this site']],
   ['greeting', ['hi', 'hello', 'hey', 'hii', 'good morning', 'good evening', 'namaste']],
 ];
 
@@ -101,7 +101,7 @@ function skillAnswer(skills: string[]): string {
 
 function stackAnswer(): string {
   const lines = profile.skillAreas.map((area) => `${area.area}: ${list(area.skills)}.`).join(' ');
-  return `${profile.intro} ${lines} Switch on X-ray (press X) to see which of these power each part of this site.`;
+  return `${profile.intro} ${lines} This site runs on them: leave a note and watch it travel through every layer.`;
 }
 
 function experienceAnswer(): string {
@@ -112,7 +112,7 @@ function experienceAnswer(): string {
 }
 
 function projectsAnswer(): string {
-  return 'The Work section lists the projects, with a search box. The first one is this site itself: a Next.js front end with an Express API and PostgreSQL, which you can explore with X-ray mode.';
+  return 'The Work section lists the projects, with a search box. The first one is this site itself: a Next.js front end with an Express API and PostgreSQL, with a timing chart for every note you send.';
 }
 
 function contactAnswer(): string {

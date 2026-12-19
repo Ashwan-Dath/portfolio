@@ -6,7 +6,7 @@ import { site } from '@/content/site';
 import { githubFileUrl } from './repo-links';
 
 describe('githubFileUrl', () => {
-  // Proves X-ray's "Code" links open the right file on GitHub's main branch.
+  // Proves the "Code" links open the right file on GitHub's main branch.
   it('builds a link to the file on the main branch', () => {
     expect(githubFileUrl('frontend/src/app/page.tsx')).toBe(`${site.repoUrl}/blob/main/frontend/src/app/page.tsx`);
   });

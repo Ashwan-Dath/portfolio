@@ -2,15 +2,18 @@
 
 /**
  * components/ProjectSearch/ProjectSearch.tsx
- * The Work section: a search box over your projects and the results, laid out like the parts list on
- * a drawing. The first list comes from the server (already in the HTML); typing searches through
- * GET /api/projects, which asks PostgreSQL full-text search (or the sample data in demo mode).
+ * The Work section: a search box over your projects and the results as a grid of tiles (ProjectTile.tsx),
+ * the first one twice as wide. The first list comes from the server (already in the HTML); typing searches
+ * through GET /api/projects, which asks PostgreSQL full-text search (or the sample data in demo mode).
  * Used by: app/page.tsx.
  */
 import { useId, useState } from 'react';
 import { useProjectSearch, type SearchState } from '@/hooks/useProjectSearch';
 import type { Project } from '@/lib/api-types';
+import { coverHue, spacedHue } from '@/lib/project-cover';
 import styles from './ProjectSearch.module.css';
+import { ProjectDialog } from './ProjectDialog';
+import { ProjectTile } from './ProjectTile';
 
 type ProjectSearchProps = {
   initialProjects: Project[];
@@ -43,11 +46,17 @@ export function ProjectSearch({ initialProjects, backendAvailable, demo }: Proje
   const inputId = useId();
   const search = useProjectSearch(query, initialProjects);
   const trimmed = query.trim();
+  // Cover colours follow the display order, so neighbours differ; a project the first page didn't have
+  // (possible in search results) falls back to a colour from its slug. Either way a project keeps its colour.
+  const hueBySlug = new Map(initialProjects.map((project, index) => [project.slug, spacedHue(index)]));
+  const hueOf = (project: Project) => hueBySlug.get(project.slug) ?? coverHue(project.slug);
+  // The project whose dialog is open, if any.
+  const [selected, setSelected] = useState<Project | null>(null);
 
   return (
     <div className={styles.search}>
       <div className={styles.controls}>
-        <div className="field" data-xray-label="Debounced input, stale requests cancelled">
+        <div className="field">
           <label className="field-label" htmlFor={inputId}>
             Search projects
           </label>
@@ -72,45 +81,25 @@ export function ProjectSearch({ initialProjects, backendAvailable, demo }: Proje
         <p className={styles.notice}>The project API is waking up. Search will work in a moment.</p>
       )}
 
-      <ul
-        className={styles.list}
-        aria-busy={search.status === 'loading'}
-        data-xray-label={demo ? 'Sample projects in demo mode' : 'PostgreSQL full-text search, GIN index'}
-      >
+      <ul className={styles.grid} aria-busy={search.status === 'loading'}>
         {search.projects.length === 0 && (
-          <li className={styles.empty}>
+          <li className={styles.emptyTile}>
             {trimmed ? `No projects match “${trimmed}”. Try a technology, like react.` : 'No projects yet.'}
           </li>
         )}
-        {search.projects.map((project) => (
-          <li key={project.slug} className={styles.project}>
-            <div className={styles.main}>
-              <h3 className={styles.name}>{project.title}</h3>
-              <p className={styles.summary}>{project.summary}</p>
-              {(project.repoUrl || project.liveUrl) && (
-                <p className={styles.links}>
-                  {project.liveUrl && (
-                    <a href={project.liveUrl} target="_blank" rel="noreferrer">
-                      Live site
-                    </a>
-                  )}
-                  {project.repoUrl && (
-                    <a href={project.repoUrl} target="_blank" rel="noreferrer">
-                      Code
-                    </a>
-                  )}
-                </p>
-              )}
-            </div>
-            <ul className={styles.chips} aria-label="Built with">
-              {project.tech.map((tech) => (
-                <li key={tech}>{tech}</li>
-              ))}
-            </ul>
-            <span className={styles.year}>{project.year}</span>
-          </li>
+        {search.projects.map((project, index) => (
+          <ProjectTile
+            key={project.slug}
+            project={project}
+            hue={hueOf(project)}
+            feature={index === 0}
+            index={index}
+            onOpen={setSelected}
+          />
         ))}
       </ul>
+
+      <ProjectDialog project={selected} hue={selected ? hueOf(selected) : 0} onClose={() => setSelected(null)} />
     </div>
   );
 }

@@ -26,11 +26,12 @@ describe('StackSection', () => {
     }
   });
 
-  // Proves demo mode is honest about the parts that need the API.
+  // Proves demo mode is honest about the parts that need the API. The map and the phone pills are both in the
+  // HTML (the CSS shows one), so each tag appears twice.
   it('tags API skills in demo mode only', () => {
     const { unmount } = render(<StackSection demo />);
     const apiSkills = STACK_SKILLS.filter((skill) => skill.requiresApi).length;
-    expect(screen.getAllByText('Arrives with the API')).toHaveLength(apiSkills);
+    expect(screen.getAllByText('Arrives with the API')).toHaveLength(apiSkills * 2);
     unmount();
 
     render(<StackSection demo={false} />);

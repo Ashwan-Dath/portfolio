@@ -8,8 +8,7 @@
  * whose names keep changing. The starfield shifts with the pointer.
  * The loop runs only while the hero is on screen and the tab is visible, and never simulates more than 1/30 s
  * per frame, so coming back after a while doesn't make the world leap. Visitors who prefer reduced motion get
- * one still frame (redrawn when X-ray is toggled). The canvas is decorative; the skills are listed in hidden
- * text for screen readers.
+ * one still frame. The canvas is decorative; the skills are listed in hidden text for screen readers.
  * Used by: app/lab/page.tsx.
  */
 import { useEffect, useRef, type ReactNode } from 'react';
@@ -59,7 +58,6 @@ export function SpaceHero({ children }: { children: ReactNode }) {
         t: clock,
         pointer: pointer.current,
         font,
-        wire: document.documentElement.dataset.xray === 'on',
       });
     }
 
@@ -121,12 +119,6 @@ export function SpaceHero({ children }: { children: ReactNode }) {
     }
     document.addEventListener('visibilitychange', handleVisibilityChange);
 
-    // Reduced motion shows one still frame; redraw it when X-ray mode flips the palette.
-    const xrayWatcher = new MutationObserver(() => {
-      if (reduceMotion) paint();
-    });
-    xrayWatcher.observe(document.documentElement, { attributes: true, attributeFilter: ['data-xray'] });
-
     function handlePointerMove(event: PointerEvent) {
       if (event.pointerType === 'touch') return;
       const ratio = pointerRatio(event.clientX, event.clientY, host.getBoundingClientRect());
@@ -142,7 +134,6 @@ export function SpaceHero({ children }: { children: ReactNode }) {
       stop();
       resizeObserver.disconnect();
       visibility.disconnect();
-      xrayWatcher.disconnect();
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       host.removeEventListener('pointermove', handlePointerMove);
       host.removeEventListener('pointerleave', handlePointerLeave);
@@ -153,7 +144,6 @@ export function SpaceHero({ children }: { children: ReactNode }) {
     <section
       ref={sectionRef}
       className={styles.hero}
-      data-xray-label="Canvas 2D physics loop: gravity, collisions, requestAnimationFrame"
     >
       <canvas ref={canvasRef} className={styles.space} aria-hidden="true" />
       <div className={styles.scrim} aria-hidden="true" />

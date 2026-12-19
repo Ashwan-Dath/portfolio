@@ -296,7 +296,6 @@ export function ArchitectureFlow({ titleClassName }: { titleClassName: string | 
 
         <div
           className={`container ${styles.board}`}
-          data-xray-label="SVG, offset-path on a scroll timeline, @property --hl"
         >
           <svg className={styles.diagram} viewBox="0 115 1370 490" role="img" aria-labelledby="flow-title flow-desc">
             <title id="flow-title">Architecture data flow</title>

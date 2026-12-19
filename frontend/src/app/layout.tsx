@@ -1,7 +1,7 @@
 /**
  * app/layout.tsx
  * The root layout: the <html> and <body> shared by every page, the fonts, the page metadata
- * (title, description, link previews), the X-ray provider, and the header and footer.
+ * (title, description, link previews), the theme boot script, and the header and footer.
  * Server Component. Next.js wraps every page in it automatically.
  */
 import type { Metadata, Viewport } from 'next';
@@ -10,10 +10,10 @@ import type { ReactNode } from 'react';
 import { ChatWidget } from '@/components/ChatWidget/ChatWidget';
 import { SiteFooter } from '@/components/SiteFooter/SiteFooter';
 import { SiteHeader } from '@/components/SiteHeader/SiteHeader';
+import { DesignPicker } from '@/design/DesignPicker';
 import { site } from '@/content/site';
 import { isDemoMode } from '@/lib/env';
-import { XRAY_BOOT_SCRIPT } from '@/xray/constants';
-import { XrayProvider } from '@/xray/XrayContext';
+import { THEME_BOOT_SCRIPT } from '@/theme/constants';
 import './globals.css';
 
 /**
@@ -61,23 +61,23 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    // suppressHydrationWarning: the boot script below may add data-xray to <html> before React loads,
-    // which is intended, so React shouldn't warn that the attribute "differs from the server".
+    // suppressHydrationWarning: the boot script below adds data-theme to <html> before React loads, which is
+    // intended, so React shouldn't warn that the attribute "differs from the server".
     <html lang="en" className={`${archivo.variable} ${plexMono.variable}`} suppressHydrationWarning>
       <head>
-        {/* Applies a saved X-ray choice before the first paint, so it doesn't flash off and on. */}
-        <script dangerouslySetInnerHTML={{ __html: XRAY_BOOT_SCRIPT }} />
+        {/* Applies the saved (or system) theme before the first paint, so a dark page never flashes light. */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
       </head>
       <body>
         <a className="skip-link" href="#main">
           Skip to content
         </a>
-        <XrayProvider>
-          <SiteHeader />
-          <main id="main">{children}</main>
-          <SiteFooter demo={isDemoMode()} />
-          <ChatWidget />
-        </XrayProvider>
+        <SiteHeader />
+        <main id="main">{children}</main>
+        <SiteFooter demo={isDemoMode()} />
+        <ChatWidget />
+        {/* Temporary: the panel for choosing between the design options under evaluation. */}
+        <DesignPicker />
       </body>
     </html>
   );

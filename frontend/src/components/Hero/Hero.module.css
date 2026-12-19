@@ -1,7 +1,63 @@
-/* components/Hero/Hero.module.css */
+/* components/Hero/Hero.module.css
+   The first screen: a faint drafting grid that drifts one cell every 40 s, a soft orange glow that follows the
+   pointer, and the HeroBackdrop (its own module) under the content. The headline flips in letter by letter (the
+   Lab's flip-in). All motion is transform and opacity only, and only for visitors without "reduce motion";
+   everyone else sees the finished picture. */
 
 .hero {
+  /* Weaker glow on light paper; the dark rule below turns it up. */
+  --hero-glow: rgba(255, 107, 44, 0.05);
+  position: relative;
+  overflow: hidden;
+  /* Keeps the pseudo-element's negative z-index inside the hero, so it sits under the content and over the glow. */
+  isolation: isolate;
   padding-block: clamp(36px, 6vw, 80px) clamp(48px, 7vw, 88px);
+}
+
+/* PointerGlow writes --px/--py here. The glow sits where the pointer is; the content stays above the backdrop. */
+.heroInner {
+  --px: 0.5;
+  --py: 0.5;
+  position: relative;
+  background: radial-gradient(
+    ellipse 50% 55% at calc(var(--px) * 100%) calc(var(--py) * 100%),
+    var(--hero-glow),
+    transparent 70%
+  );
+}
+
+.heroInner > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* The backdrop (HeroBackdrop.tsx) is the one child that stays underneath. */
+.heroInner > [aria-hidden='true']:first-child {
+  position: absolute;
+  z-index: 0;
+}
+
+:global(html[data-theme='dark']) .hero {
+  --hero-glow: rgba(255, 107, 44, 0.1);
+}
+
+/* The drafting grid: 32 px cells drawn with hairlines. Oversized by one cell so the drift never shows an edge. */
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: -32px 0 0 -32px;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(var(--line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 32px 32px;
+  /* Subtler on light paper, where the hairline colour has more contrast. */
+  opacity: 0.5;
+}
+
+:global(html[data-theme='dark']) .hero::before {
+  opacity: 1;
 }
 
 /* The two-column layout lives in Guestbook.module.css (.layout); this is the copy block on the left. */
@@ -27,14 +83,29 @@
   color: var(--muted);
 }
 
-/* Four words, so it can be big: wide capitals at up to ~74px, two lines on desktop. */
+/* Four words, so it can be big: wide capitals at up to ~74px, two lines on desktop.
+   Words are flex items so the line breaks between words, never inside one. */
 .title {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.28em;
   font-size: clamp(2.6rem, 6.2vw, 4.6rem);
   font-weight: 780;
   font-stretch: 118%;
   line-height: 1;
   letter-spacing: -0.005em;
   text-transform: uppercase;
+  perspective: 600px;
+}
+
+.titleWord {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.letter {
+  display: inline-block;
+  transform-origin: 50% 100%;
 }
 
 .lede {
@@ -49,3 +120,46 @@
   gap: 10px;
 }
 
+/* ---------- Motion. Only for visitors who haven't asked their system to reduce motion. ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  /* Headline letters flip in one after another when the page loads. */
+  .letter {
+    animation: flip-in 0.7s var(--ease-out) calc(var(--i) * 45ms + 150ms) both;
+  }
+
+  /* The grid moves one cell per loop, so the end of one loop lines up with the start of the next. */
+  .hero::before {
+    animation: drift 40s linear infinite;
+  }
+}
+
+@keyframes flip-in {
+  from {
+    opacity: 0;
+    transform: translateY(-0.4em) rotateX(90deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes drift {
+  to {
+    transform: translate(32px, 32px);
+  }
+}
+
+/* ---------- Stage layout ----------
+   For backgrounds that are scenes (data-stage="on", set by HeroBackdrop): the copy sits top left, as tall as the
+   scene, and Guestbook.module.css moves the three cards into a row below it. */
+:global(html[data-stage='on']) .copy {
+  max-width: 520px;
+  min-height: min(60vh, 600px);
+  align-content: center;
+}
+
+/* The backdrop then needs the whole hero height, cards included, to be at least that tall. */
+:global(html[data-stage='on']) .hero {
+  padding-top: clamp(24px, 4vw, 48px);
+}

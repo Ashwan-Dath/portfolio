@@ -54,7 +54,7 @@ export async function getNotes(): Promise<Note[] | null> {
     }
     const body: unknown = await response.json();
     if (!isRecord(body) || !Array.isArray(body.notes) || !body.notes.every(isNote)) {
-      console.error('[backend] GET /v1/guestbook returned an unexpected shape');
+      console.error('[backend] GET /v1/guestbook returned an unexpected shape:', JSON.stringify(body).slice(0, 400));
       return null;
     }
     return body.notes;
@@ -78,7 +78,7 @@ export async function getProjects(): Promise<Project[] | null> {
     }
     const body: unknown = await response.json();
     if (!isRecord(body) || !Array.isArray(body.projects) || !body.projects.every(isProject)) {
-      console.error('[backend] GET /v1/projects returned an unexpected shape');
+      console.error('[backend] GET /v1/projects returned an unexpected shape:', JSON.stringify(body).slice(0, 400));
       return null;
     }
     return body.projects;

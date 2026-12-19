@@ -41,7 +41,7 @@ export default function OpengraphImage() {
           <div style={{ display: 'flex', flexDirection: 'column' }}>
             <div style={{ display: 'flex', fontSize: 92, fontWeight: 700, lineHeight: 1 }}>{site.name}</div>
             <div style={{ display: 'flex', fontSize: 38, marginTop: 24, color: '#b9c9f2' }}>
-              Switch on X-ray and watch the stack run.
+              A working full-stack portfolio. Watch the stack run.
             </div>
           </div>
         </div>

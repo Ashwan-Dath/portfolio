@@ -70,11 +70,6 @@
   white-space: nowrap;
 }
 
-html[data-xray='on'] .launcherLabel {
-  color: var(--on-accent);
-  background: var(--accent);
-}
-
 /* The robot's speech bubble, with a small tail pointing down at the robot. */
 .bubble {
   position: relative;
@@ -117,11 +112,6 @@ html[data-xray='on'] .launcherLabel {
     opacity: 1;
     transform: none;
   }
-}
-
-html[data-xray='on'] .bubble,
-html[data-xray='on'] .panel {
-  background: var(--bg);
 }
 
 .bubbleText {

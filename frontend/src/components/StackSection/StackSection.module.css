@@ -1,20 +1,22 @@
 /* components/StackSection/StackSection.module.css
-   Three groups side by side, like the legend boxes on a drawing; one column on phones. */
+   Two views of the same skills: the drawn map (skill-map.module.css) on wide screens, and on phones grouped
+   pills that open to show the proof. Both are in the HTML; the media query at the bottom shows one of them.
+   Each pill gets its group's colour as --tier, set inline by StackSection.tsx. */
 
 .stack {
   display: grid;
   gap: 28px;
 }
 
-.groups {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(20px, 3vw, 40px);
+/* Hidden until the phone breakpoint below. */
+.phones {
+  display: none;
+  gap: 24px;
 }
 
 .group {
   display: grid;
-  gap: 14px;
+  gap: 12px;
   align-content: start;
   padding-top: 14px;
   border-top: 2px solid var(--fg);
@@ -29,25 +31,59 @@
   color: var(--muted);
 }
 
-.skills {
-  display: grid;
-  gap: 16px;
-  margin: 0;
-  padding: 0;
+/* Pills flow in rows; an open one takes a whole row so its proof has room underneath. */
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.skill[open] {
+  flex-basis: 100%;
+}
+
+/* The pill: the skill's name, tinted and edged in its group's colour, with a "+" that turns into a cross when
+   open. list-style: none and the -webkit- rule remove the browser's own triangle marker. */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  width: fit-content;
+  padding: 6px 12px;
+  font-family: var(--font-mono-stack);
+  font-size: 13px;
+  color: var(--fg);
+  background: color-mix(in oklab, var(--tier) 12%, var(--surface));
+  border: 1px solid var(--tier);
+  border-radius: var(--radius);
   list-style: none;
+  cursor: pointer;
 }
 
-.skill {
+.pill::-webkit-details-marker {
+  display: none;
+}
+
+.pill::after {
+  content: '+';
+  color: var(--muted);
+  transition: transform 0.18s var(--ease-out);
+}
+
+.skill[open] .pill::after {
+  transform: rotate(45deg);
+}
+
+.body {
   display: grid;
-  gap: 3px;
+  gap: 6px;
   justify-items: start;
+  padding: 10px 2px 4px;
 }
 
-.skillName {
-  font-weight: 700;
-  font-size: 1.05rem;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 4px;
+.body a {
+  font-weight: 600;
+  text-underline-offset: 3px;
 }
 
 .proof {
@@ -70,8 +106,13 @@
   color: var(--muted);
 }
 
+/* Phones: the pills replace the map. */
 @media (max-width: 860px) {
-  .groups {
-    grid-template-columns: minmax(0, 1fr);
+  .desktop {
+    display: none;
+  }
+
+  .phones {
+    display: grid;
   }
 }

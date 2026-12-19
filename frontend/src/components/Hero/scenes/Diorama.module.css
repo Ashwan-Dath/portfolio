@@ -1,0 +1,375 @@
+/* components/Hero/scenes/Diorama.module.css
+   The stack diorama (Diorama.tsx). The ground is a plane tilted like the Lab's isometric scenes; everything on
+   it is positioned in plane pixels (--x, --y) and stands up along the plane's z axis. Boxes are six faces
+   shaded from one colour (--c). All motion is transform/opacity, and only without "reduce motion". */
+
+/* The scene's room: the top of the hero, right of the headline (the stage layout in Hero.module.css). */
+.stageArea {
+  position: absolute;
+  left: 34%;
+  right: 0;
+  top: 0;
+  height: min(60vh, 600px);
+  perspective: 1600px;
+  perspective-origin: 50% 40%;
+}
+
+.parallax {
+  position: absolute;
+  inset: 0;
+  transform: translate(calc((var(--px, 0.5) - 0.5) * -30px), calc((var(--py, 0.5) - 0.5) * -20px));
+  transition: transform 0.7s var(--ease-out);
+}
+
+/* The ground plane, 640 x 320 plane px, centred in the room. */
+.ground {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  transform: translate(-150px, 40px) rotateX(58deg) rotateZ(-38deg);
+  transform-style: preserve-3d;
+}
+
+/* ---------- Boxes ---------- */
+.box {
+  position: absolute;
+  width: calc(var(--w) * 1px);
+  height: calc(var(--h) * 1px);
+  transform-style: preserve-3d;
+}
+
+.box i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(var(--w) * 1px);
+  height: calc(var(--h) * 1px);
+  background: var(--c);
+  border: 1px solid rgba(20, 28, 60, 0.25);
+  backface-visibility: hidden;
+}
+
+.faceFront {
+  transform: translateZ(calc(var(--d) / 2 * 1px));
+}
+
+.faceBack {
+  transform: rotateY(180deg) translateZ(calc(var(--d) / 2 * 1px));
+  background: color-mix(in oklab, var(--c), black 45%);
+}
+
+.faceLeft,
+.faceRight {
+  width: calc(var(--d) * 1px);
+}
+
+.faceLeft {
+  transform: rotateY(-90deg) translateZ(calc(var(--w) / 2 * 1px)) translateX(calc((var(--d) - var(--w)) / 2 * -1px));
+  left: calc((var(--w) - var(--d)) / 2 * 1px);
+  background: color-mix(in oklab, var(--c), black 30%);
+}
+
+.faceRight {
+  transform: rotateY(90deg) translateZ(calc(var(--w) / 2 * 1px));
+  left: calc((var(--w) - var(--d)) / 2 * 1px);
+  background: color-mix(in oklab, var(--c), black 18%);
+}
+
+.faceTop,
+.faceBottom {
+  height: calc(var(--d) * 1px);
+  top: calc((var(--h) - var(--d)) / 2 * 1px);
+}
+
+.faceTop {
+  transform: rotateX(90deg) translateZ(calc(var(--h) / 2 * 1px));
+  background: color-mix(in oklab, var(--c), white 18%);
+}
+
+.faceBottom {
+  transform: rotateX(-90deg) translateZ(calc(var(--h) / 2 * 1px));
+  background: color-mix(in oklab, var(--c), black 50%);
+}
+
+/* ---------- Platforms ---------- */
+.platform {
+  position: absolute;
+  left: calc(var(--x) * 1px);
+  top: calc(var(--y) * 1px);
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+}
+
+/* The slab lies flat on the ground: a box whose height is its thickness, rotated to lie down. */
+.slab {
+  left: -60px;
+  top: -60px;
+  transform: rotateX(90deg) translateZ(7px);
+  transform-origin: center;
+}
+
+.slab i {
+  border-color: rgba(255, 244, 228, 0.35);
+}
+
+/* Things stand on the slab: y-up in the box becomes z-up on the plane (rotateX(-90deg)), lifted by the slab. */
+.stand {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  transform: translateZ(14px) rotateX(-90deg);
+  transform-style: preserve-3d;
+}
+
+.stand > .box {
+  left: calc(var(--w) / 2 * -1px);
+  top: calc(var(--h) * -1px);
+}
+
+/* The label faces the viewer: it undoes the ground's rotation. */
+.label {
+  position: absolute;
+  left: -50px;
+  top: 70px;
+  width: 100px;
+  font-family: var(--font-mono-stack);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--muted);
+  transform: rotateZ(38deg) rotateX(-58deg);
+}
+
+/* ---------- The things ---------- */
+.browser {
+  --c: #fff4e4;
+}
+
+.browser .faceFront {
+  display: grid;
+  place-items: center;
+}
+
+.screen {
+  width: 70px;
+  height: 40px;
+  background: linear-gradient(135deg, #2ec4b6, #1e4ed0);
+  box-shadow: 0 0 14px rgba(46, 196, 182, 0.7);
+}
+
+.server {
+  --c: #33427a;
+}
+
+.leds {
+  position: absolute;
+  left: 8px;
+  top: 10px;
+  width: 24px;
+  height: 40px;
+  background: repeating-linear-gradient(180deg, #2ec4b6 0 4px, transparent 4px 10px);
+}
+
+.ring {
+  position: absolute;
+  left: -30px;
+  top: -62px;
+  width: 60px;
+  height: 60px;
+  border: 5px solid #2ec4b6;
+  border-radius: 50%;
+  box-shadow:
+    0 0 16px rgba(46, 196, 182, 0.7),
+    inset 0 0 16px rgba(46, 196, 182, 0.5);
+  transform-style: preserve-3d;
+}
+
+.ring::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  margin: -7px;
+  border-radius: 50%;
+  background: #fff4e4;
+}
+
+.api {
+  --c: #ff6b2c;
+}
+
+.ports {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  width: 36px;
+  height: 8px;
+  background: repeating-linear-gradient(90deg, #1b2246 0 8px, transparent 8px 14px);
+}
+
+.database {
+  --c: #1e4ed0;
+}
+
+.database i {
+  border-radius: 24px / 8px;
+}
+
+.database .faceTop,
+.database .faceBottom {
+  border-radius: 50%;
+}
+
+/* ---------- Beams and the orb ---------- */
+.beam {
+  position: absolute;
+  left: calc(var(--x) * 1px);
+  top: calc(var(--y) * 1px);
+  width: calc(var(--len) * 1px);
+  height: 2px;
+  margin-top: -1px;
+  transform-origin: left center;
+  transform: rotate(var(--angle)) translateZ(2px);
+  background: repeating-linear-gradient(90deg, rgba(127, 163, 255, 0.7) 0 10px, transparent 10px 18px);
+  opacity: 0.6;
+}
+
+.orb {
+  position: absolute;
+  left: -9px;
+  top: -9px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff4e4, #ffd23f 40%, #ff6b2c 75%);
+  box-shadow: 0 0 22px 8px rgba(255, 107, 44, 0.6);
+  transform: translate3d(0, 0, 60px) rotateZ(38deg) rotateX(-58deg);
+}
+
+@media (max-width: 900px) {
+  .stageArea {
+    left: 0;
+    height: 46vh;
+  }
+
+  .ground {
+    transform: translate(-120px, 30px) rotateX(58deg) rotateZ(-38deg) scale(0.6);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Platforms bob a little, each on its own beat. */
+  .platform {
+    animation: bob 5s ease-in-out calc(var(--k) * -0.9s) infinite;
+  }
+
+  .ring {
+    animation: ring-turn 6s linear infinite;
+  }
+
+  .beam {
+    animation: beam-flow 1.2s linear infinite;
+  }
+
+  /* The orb's hop: 1.6 s per platform, 8 s round; each platform brightens as it lands (same period). */
+  .orb {
+    animation: hop 8s ease-in-out infinite;
+  }
+
+  .slab .faceTop {
+    animation: land 8s linear calc(var(--k) * 1.6s) infinite;
+  }
+}
+
+@keyframes bob {
+  0%,
+  100% {
+    transform: translateZ(0);
+  }
+  50% {
+    transform: translateZ(10px);
+  }
+}
+
+@keyframes ring-turn {
+  from {
+    transform: rotateZ(0deg);
+  }
+  to {
+    transform: rotateZ(360deg);
+  }
+}
+
+@keyframes beam-flow {
+  to {
+    background-position: 18px 0;
+  }
+}
+
+/* Waypoints are the platform centres; between two platforms the orb rises in an arc. */
+@keyframes hop {
+  0%,
+  12% {
+    transform: translate3d(0, 0, 60px) rotateZ(38deg) rotateX(-58deg);
+  }
+  16% {
+    transform: translate3d(75px, 35px, 130px) rotateZ(38deg) rotateX(-58deg);
+  }
+  20%,
+  32% {
+    transform: translate3d(150px, 70px, 60px) rotateZ(38deg) rotateX(-58deg);
+  }
+  36% {
+    transform: translate3d(225px, 105px, 130px) rotateZ(38deg) rotateX(-58deg);
+  }
+  40%,
+  52% {
+    transform: translate3d(300px, 140px, 60px) rotateZ(38deg) rotateX(-58deg);
+  }
+  56% {
+    transform: translate3d(375px, 175px, 130px) rotateZ(38deg) rotateX(-58deg);
+  }
+  60%,
+  72% {
+    transform: translate3d(450px, 210px, 60px) rotateZ(38deg) rotateX(-58deg);
+  }
+  76% {
+    transform: translate3d(525px, 245px, 130px) rotateZ(38deg) rotateX(-58deg);
+  }
+  80%,
+  92% {
+    transform: translate3d(600px, 280px, 60px) rotateZ(38deg) rotateX(-58deg);
+    opacity: 1;
+  }
+  96% {
+    opacity: 0;
+  }
+  99% {
+    transform: translate3d(0, 0, 60px) rotateZ(38deg) rotateX(-58deg);
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes land {
+  0%,
+  14% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+  2% {
+    box-shadow: 0 0 30px 10px color-mix(in oklab, var(--c) 80%, white);
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}

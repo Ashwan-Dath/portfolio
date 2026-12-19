@@ -1,9 +1,11 @@
 /* components/ProjectSearch/ProjectSearch.module.css
-   Results read like a drawing's parts list: description, materials (tech), year, separated by rules. */
+   The search controls and the grid of project tiles (ProjectTile.tsx). Each tile has a generated cover in the
+   project's own colour (--hue, set inline), tilts towards the pointer (--px/--py from PointerGlow) and rises in
+   as it scrolls into view. Static and still for visitors who prefer reduced motion. */
 
 .search {
   display: grid;
-  gap: 18px;
+  gap: 22px;
 }
 
 /* Search box on the left, status on the right; stacked on small screens. */
@@ -25,32 +27,218 @@
   color: var(--muted);
 }
 
-.list {
+/* ---------- The grid: two across, the first project twice as wide ---------- */
+.grid {
   display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
   margin: 0;
   padding: 0;
   list-style: none;
-  border-bottom: 1px solid var(--line);
 }
 
-.project {
+.tileSlot {
   display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) 4rem;
-  gap: 18px;
-  align-items: start;
-  padding-block: 18px;
-  border-top: 1px solid var(--line);
+  min-width: 0;
 }
 
-.main {
+.featureSlot {
+  grid-column: span 2;
+}
+
+/* The pointer-tilt frame: PointerGlow sets --px/--py on this element. */
+.tile {
+  --px: 0.5;
+  --py: 0.5;
+  perspective: 1200px;
+}
+
+.tileInner {
+  height: 100%;
   display: grid;
-  gap: 6px;
+  grid-template-rows: auto 1fr;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  transform: rotateX(calc((0.5 - var(--py)) * 5deg)) rotateY(calc((var(--px) - 0.5) * 6deg));
+  transition:
+    transform 0.3s var(--ease-out),
+    border-color 0.25s ease,
+    box-shadow 0.3s ease;
+}
+
+.tile:hover .tileInner {
+  border-color: color-mix(in oklab, var(--fg) 55%, transparent);
+  box-shadow: 0 28px 50px -30px hsl(var(--hue) 70% 40% / 0.65);
+}
+
+/* ---------- The cover ---------- */
+.cover {
+  position: relative;
+  aspect-ratio: 16 / 7;
+  overflow: hidden;
+  color: #121a33; /* fixed ink: the cover's bands are always light, in both themes */
+  background: linear-gradient(135deg, hsl(var(--hue) 68% 52%), hsl(calc(var(--hue) + 40) 78% 36%));
+}
+
+.featureSlot .cover {
+  aspect-ratio: 16 / 5;
+}
+
+/* A faint drafting grid over the colour (oversized by one cell, so the drift never shows an edge). */
+.cover::before {
+  content: '';
+  position: absolute;
+  inset: -28px 0 0 -28px;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.14) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* A soft light that follows the pointer across the cover. */
+.cover::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    380px circle at calc(var(--px) * 100%) calc(var(--py) * 100%),
+    rgba(255, 255, 255, 0.26),
+    transparent 60%
+  );
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.tile:hover .cover::after {
+  opacity: 1;
+}
+
+/* The cover is a button (it opens the dialog), so the browser's button styling is removed. */
+.coverButton {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.coverButton:focus-visible {
+  outline-offset: -3px;
+}
+
+/* The monogram: huge, pale, cut off by the cover's edge like a watermark. */
+.monogram {
+  position: absolute;
+  left: 18px;
+  top: 6px;
+  font-size: clamp(4rem, 9vw, 7rem);
+  font-weight: 780;
+  font-stretch: 118%;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: rgba(255, 255, 255, 0.26);
+  pointer-events: none;
+}
+
+/* The year, stamped in the corner. */
+.stamp {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  padding: 3px 8px;
+  font-family: var(--font-mono-stack);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  background: rgba(255, 255, 255, 0.6);
+  border: 1px solid rgba(18, 26, 51, 0.35);
+  border-radius: var(--radius);
+}
+
+/* The strip of tech names along the bottom edge, faded at both ends. */
+.marquee {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.78);
+  border-top: 1px solid rgba(18, 26, 51, 0.15);
+  mask-image: linear-gradient(90deg, transparent, black 8%, black 92%, transparent);
+}
+
+.marqueeTrack {
+  display: flex;
+  width: max-content;
+  padding-left: 14px;
+  font-family: var(--font-mono-stack);
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* Spacing lives on the items (not a flex gap), so the two halves of the strip are exactly equal in width. */
+.marqueeItem {
+  padding-right: 30px;
+}
+
+.marqueeItem::after {
+  content: '';
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin-left: 30px;
+  vertical-align: middle;
+  background: #ff6b2c;
+  transform: rotate(45deg);
+}
+
+/* ---------- The text under the cover ---------- */
+.body {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  padding: 18px 20px 20px;
 }
 
 .name {
-  font-size: 1.15rem;
-  font-weight: 700;
+  font-size: 1.25rem;
+  font-weight: 760;
   font-stretch: 108%;
+}
+
+/* The title and "Details" are buttons that open the dialog, styled as text. */
+.nameButton,
+.detailsButton {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.nameButton:hover,
+.nameButton:focus-visible,
+.detailsButton:hover,
+.detailsButton:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.detailsButton {
+  font-weight: 600;
+  color: var(--accent);
 }
 
 .summary {
@@ -85,18 +273,14 @@
   border-radius: var(--radius);
 }
 
-.year {
-  justify-self: end;
-  font-family: var(--font-mono-stack);
-  font-size: 13px;
-  font-variant-numeric: tabular-nums;
+/* No results: a dashed, empty tile across the grid. */
+.emptyTile {
+  grid-column: 1 / -1;
+  padding: 36px 20px;
+  text-align: center;
   color: var(--muted);
-}
-
-.empty {
-  padding-block: 24px;
-  color: var(--muted);
-  border-top: 1px solid var(--line);
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
 }
 
 @media (max-width: 760px) {
@@ -107,18 +291,444 @@
   .status {
     padding-bottom: 0;
   }
+}
 
-  .project {
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 10px 16px;
+@media (max-width: 700px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .main {
-    grid-column: 1 / -1;
+  .featureSlot {
+    grid-column: auto;
   }
 
-  .year {
-    grid-row: 2;
-    grid-column: 2;
+  .featureSlot .cover {
+    aspect-ratio: 16 / 7;
+  }
+}
+
+/* ---------- The project dialog ---------- */
+.dialog {
+  width: min(1040px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  overflow: hidden;
+  color: var(--fg);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.dialog::backdrop {
+  background: rgba(5, 8, 17, 0.62);
+  backdrop-filter: blur(4px);
+}
+
+.dialogInner {
+  max-height: calc(100dvh - 34px);
+  overflow: auto;
+}
+
+/* The same cover as the tile, as a header band. */
+.dialogCover {
+  position: relative;
+  height: 110px;
+  overflow: hidden;
+  color: #121a33;
+  background: linear-gradient(135deg, hsl(var(--hue) 68% 52%), hsl(calc(var(--hue) + 40) 78% 36%));
+}
+
+.dialogCover::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.14) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.dialogClose {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  font-size: 22px;
+  line-height: 1;
+  color: #121a33;
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid rgba(18, 26, 51, 0.35);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+/* Words on the left, the stack scene on the right. */
+.dialogColumns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.dialogText {
+  display: grid;
+  gap: 18px;
+  align-content: start;
+  padding: 28px;
+}
+
+.dialogTitle {
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  font-weight: 780;
+  font-stretch: 112%;
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+
+.dialogSummary {
+  max-width: 48ch;
+  font-size: 1.05rem;
+  color: var(--muted);
+}
+
+.dialogLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* ---------- The stack scene ----------
+   A drafting grid and a glow in the project's colour, with the plates stacked in the middle in the same
+   isometric view as the Lab's exploding stack (tilt back 58 degrees, turn 45). */
+.scene {
+  position: relative;
+  min-height: 400px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-left: 1px solid var(--line);
+  background:
+    radial-gradient(circle at 50% 42%, hsl(var(--hue) 70% 50% / 0.2), transparent 62%),
+    linear-gradient(var(--line) 1px, transparent 1px) 0 0 / 28px 28px,
+    linear-gradient(90deg, var(--line) 1px, transparent 1px) 0 0 / 28px 28px;
+}
+
+.stack {
+  --gap: 46px;
+  position: relative;
+  width: 190px;
+  height: 190px;
+  transform-style: preserve-3d;
+  transform: rotateX(58deg) rotateZ(-45deg);
+}
+
+/* A plate per layer, --i plates up from the bottom. The text sits along the front edge, which stays visible. */
+.plate {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: end;
+  gap: 3px;
+  padding: 10px 12px;
+  transform-style: preserve-3d;
+  transform: translateZ(calc(var(--i) * var(--gap)));
+  color: #fff4e4;
+  background: color-mix(in oklab, var(--layer) 78%, #0b1020);
+  border: 1px solid rgba(255, 244, 228, 0.35);
+  border-radius: 4px;
+}
+
+/* Two side faces give each plate its thickness (the two edges that face the viewer). */
+.plate::before {
+  content: '';
+  position: absolute;
+  left: -1px;
+  right: -1px;
+  bottom: -1px;
+  height: 12px;
+  transform-origin: bottom;
+  transform: rotateX(90deg);
+  background: color-mix(in oklab, var(--layer) 60%, black);
+}
+
+.plate::after {
+  content: '';
+  position: absolute;
+  top: -1px;
+  bottom: -1px;
+  right: -1px;
+  width: 12px;
+  transform-origin: right;
+  transform: rotateY(-90deg);
+  background: color-mix(in oklab, var(--layer) 45%, black);
+}
+
+.plateLayer {
+  font-family: var(--font-mono-stack);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+.plateTech {
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+/* The request: a glowing orb above the top plate, turned to face you. Only the motion below makes it visible. */
+.orb {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff4e4, #ffd23f 35%, #ff6b2c 72%, transparent 74%);
+  box-shadow: 0 0 22px 6px rgba(255, 107, 44, 0.55);
+  opacity: 0;
+  transform: translateZ(calc((var(--n) - 1) * var(--gap) + 14px)) rotateZ(45deg) rotateX(-58deg);
+}
+
+.sceneCaption {
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  bottom: 16px;
+  font-family: var(--font-mono-stack);
+  font-size: 11.5px;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+@media (max-width: 760px) {
+  /* Phones: the words above the scene. */
+  .dialogColumns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .scene {
+    min-height: 340px;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .stack {
+    width: 150px;
+    height: 150px;
+  }
+}
+
+/* ---------- Motion (not for visitors who prefer reduced motion) ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  /* The strip scrolls forever: half its width per loop, which is one full set of names. */
+  .marqueeTrack {
+    animation: marquee 18s linear infinite;
+  }
+
+  /* The cover is never quite still: the grid drifts one cell per minute and the monogram breathes. */
+  .cover::before {
+    animation: drift 60s linear infinite;
+  }
+
+  .monogram {
+    animation: breathe 6s ease-in-out infinite;
+  }
+
+  /* Tiles also stagger in when they first appear (--k is the tile's place in the list). */
+  .tile {
+    animation: tile-in 0.5s var(--ease-out) calc(var(--k, 0) * 70ms) both;
+  }
+
+  /* The dialog scales in, and the words on the left slide in one block after another. */
+  .dialog[open] {
+    animation: dialog-in 0.4s var(--ease-out) both;
+  }
+
+  .dialog[open]::backdrop {
+    animation: fade-in 0.3s ease both;
+  }
+
+  .dialogText > * {
+    animation: text-in 0.5s var(--ease-out) both;
+  }
+
+  .dialogText > :nth-child(2) {
+    animation-delay: 90ms;
+  }
+
+  .dialogText > :nth-child(3) {
+    animation-delay: 180ms;
+  }
+
+  .dialogText > :nth-child(4) {
+    animation-delay: 270ms;
+  }
+
+  /* The scene: plates drop into place from the bottom up, the stack sways, and the request keeps falling.
+     The flash on each plate is timed to the orb's fall: the orb takes 2.04 s (12% to 80% of a 3 s loop) to go
+     from the top plate to the bottom one, so plate --i (counted from the bottom) is reached at
+     (n - 1 - i) / (n - 1) of that fall. Both loops start once the last plate has landed. */
+  .stack {
+    animation: sway 9s ease-in-out infinite alternate;
+  }
+
+  .plate {
+    animation:
+      plate-drop 0.6s var(--ease-out) calc(var(--i) * 180ms + 250ms) both,
+      plate-flash 3s linear calc(var(--n) * 180ms + 850ms + 0.36s + 2.04s * (var(--n) - 1 - var(--i)) / max(1, var(--n) - 1))
+        infinite;
+  }
+
+  .orb {
+    animation: orb-drop 3s linear calc(var(--n) * 180ms + 850ms) infinite;
+  }
+}
+
+/* Tiles rise into place as they enter the screen (browsers with scroll-driven animation only). */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .tileSlot {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 5% cover 28%;
+    }
+  }
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(40px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes drift {
+  to {
+    transform: translate(28px, 28px);
+  }
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-4px) scale(1.03);
+  }
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes tile-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes text-in {
+  from {
+    opacity: 0;
+    transform: translateX(-14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Plates fall from above onto their place in the stack. */
+@keyframes plate-drop {
+  from {
+    opacity: 0;
+    transform: translateZ(calc(var(--i) * var(--gap) + 180px));
+  }
+  to {
+    opacity: 1;
+    transform: translateZ(calc(var(--i) * var(--gap)));
+  }
+}
+
+/* A short bright flash with a glow in the plate's own colour as the request passes through it. */
+@keyframes plate-flash {
+  0%,
+  22%,
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+    border-color: rgba(255, 244, 228, 0.35);
+  }
+  6% {
+    box-shadow: 0 0 26px 6px var(--layer);
+    border-color: #fff4e4;
+  }
+}
+
+/* The stack turns a little back and forth, so the scene never sits still. */
+@keyframes sway {
+  from {
+    transform: rotateX(58deg) rotateZ(-45deg);
+  }
+  to {
+    transform: rotateX(55deg) rotateZ(-30deg);
+  }
+}
+
+/* The request appears above the top plate, falls through the stack, fades out at the bottom, and returns. */
+@keyframes orb-drop {
+  0% {
+    opacity: 0;
+    transform: translateZ(calc((var(--n) - 1) * var(--gap) + 14px)) rotateZ(45deg) rotateX(-58deg);
+  }
+  12% {
+    opacity: 1;
+    transform: translateZ(calc((var(--n) - 1) * var(--gap) + 14px)) rotateZ(45deg) rotateX(-58deg);
+  }
+  80% {
+    opacity: 1;
+    transform: translateZ(14px) rotateZ(45deg) rotateX(-58deg);
+  }
+  90%,
+  100% {
+    opacity: 0;
+    transform: translateZ(14px) rotateZ(45deg) rotateX(-58deg);
   }
 }

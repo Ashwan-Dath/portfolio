@@ -1,0 +1,44 @@
+/* components/Hero/scenes/GiantRobot.module.css
+   The giant robot's corner of the stage (GiantRobot.tsx): a soft spotlight floor and the robot scaled up. */
+
+.stageArea {
+  position: absolute;
+  right: 6%;
+  top: 0;
+  width: 420px;
+  height: min(60vh, 600px);
+  display: grid;
+  place-items: end center;
+  padding-bottom: 60px;
+}
+
+/* A pool of light under its feet. */
+.floor {
+  position: absolute;
+  left: 50%;
+  bottom: 36px;
+  width: 360px;
+  height: 90px;
+  margin-left: -180px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(255, 107, 44, 0.28), rgba(255, 107, 44, 0.08) 45%, transparent 70%);
+}
+
+/* The robot is sized for the chat widget; the hero shows it three times larger, from its feet. */
+.scale {
+  transform: scale(3);
+  transform-origin: bottom center;
+}
+
+@media (max-width: 900px) {
+  .stageArea {
+    right: 0;
+    width: 100%;
+    height: 46vh;
+    padding-bottom: 30px;
+  }
+
+  .scale {
+    transform: scale(2);
+  }
+}

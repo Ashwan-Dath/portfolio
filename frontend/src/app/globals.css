@@ -1,11 +1,11 @@
 /* app/globals.css
    Site-wide styles: design tokens (colours, fonts, spacing), a small reset, shared building blocks
-   (container, buttons, form fields) and X-ray mode. Component-specific styles live in each
+   (container, buttons, form fields) and the dark theme. Component-specific styles live in each
    component's *.module.css file (CSS Modules), which scopes class names so they never clash.
 
    Visual direction "Blueprint": a technical drawing. Ultramarine ink on cool drafting paper, wide
-   capital headings, sharp corners. X-ray mode turns the page into a blueprint print: white line work
-   on blueprint blue, with every part outlined and labelled. */
+   capital headings, sharp corners. A dark theme (the header switch, or the system setting) swaps only the raw
+   palette; the UI Lab page is always dark. */
 
 /* ---------- Design tokens ---------- */
 :root {
@@ -22,14 +22,7 @@
   --sheet: #ffffff; /* raised surfaces like the guestbook card */
   --danger: #b42318; /* errors only */
 
-  /* Blueprint print palette, used while X-ray mode is on. */
-  --print: #17398e;
-  --print-ink: #eef3ff;
-  --print-muted: #b9c9f2;
-  --print-rule: rgba(226, 235, 255, 0.26);
-  --print-danger: #ffb4a8;
-
-  /* Semantic tokens: what components actually use. X-ray mode swaps their values below. */
+  /* Semantic tokens: what components actually use; they follow the raw palette above. */
   --bg: var(--paper);
   --fg: var(--ink);
   --muted: var(--ink-muted);
@@ -54,44 +47,25 @@
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Dark theme follows the visitor's system setting. Only the raw palette changes. */
-@media (prefers-color-scheme: dark) {
-  :root {
-    color-scheme: dark;
-    --paper: #0c1526;
-    --ink: #e2eaf6;
-    --ink-muted: #93a5bf;
-    --rule: #22324b;
-    --field-rule: #6f86a6; /* 4.9:1 on the dark paper */
-    --blue: #7fa3ff;
-    --on-blue: #0c1526;
-    --sheet: #111c30;
-    --danger: #ff8a7a;
-    --print: #0f2a6e;
-    --print-ink: #eaf0ff;
-    --print-muted: #a9bceb;
-    --print-rule: rgba(226, 235, 255, 0.2);
-    --print-danger: #ffb4a8;
-  }
+/* Dark theme. The header switch (theme/ThemeToggle.tsx) and the boot script in app/layout.tsx set data-theme on
+   <html>: the visitor's saved choice, or the system setting when they haven't chosen. Only the raw palette changes. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --paper: #0c1526;
+  --ink: #e2eaf6;
+  --ink-muted: #93a5bf;
+  --rule: #22324b;
+  --field-rule: #6f86a6; /* 4.9:1 on the dark paper */
+  --blue: #7fa3ff;
+  --on-blue: #0c1526;
+  --sheet: #111c30;
+  --danger: #ff8a7a;
 }
 
-/* X-ray mode: the whole page becomes a blueprint print. XrayContext sets data-xray on <html>. */
-html[data-xray='on'] {
-  --bg: var(--print);
-  --fg: var(--print-ink);
-  --muted: var(--print-muted);
-  --line: var(--print-rule);
-  --field-border: var(--print-muted);
-  --accent: var(--print-ink);
-  --on-accent: var(--print);
-  --surface: transparent;
-  --error: var(--print-danger);
-}
-
-/* The "dark room": a page can switch the whole site to deep-space colours by putting data-theme="lab" on its root
-   element (the UI Lab does). Only the raw palette changes, so the header, footer and every token-based component
-   follow. X-ray mode keeps its blueprint print. */
-html:not([data-xray='on']):has([data-theme='lab']) {
+/* The "dark room": a page can switch the whole site to deep-space colours, whatever the theme, by putting data-lab
+   on its root element (the UI Lab does). Only the raw palette changes, so the header, footer and every token-based
+   component follow. Same specificity as the theme rule above, so it must stay below it. */
+:root:has([data-lab]) {
   color-scheme: dark;
   --paper: #070b16;
   --ink: #eef2ff;
@@ -135,14 +109,6 @@ body {
   transition:
     background-color 0.35s ease,
     color 0.35s ease;
-}
-
-/* The blueprint grid behind everything while X-ray is on. */
-html[data-xray='on'] body {
-  background-image:
-    linear-gradient(var(--line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--line) 1px, transparent 1px);
-  background-size: 32px 32px;
 }
 
 h1,
@@ -289,46 +255,6 @@ svg {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
   border-color: var(--accent);
-}
-
-/* ---------- X-ray part labels ----------
-   Any element with data-xray-label="..." gets a dashed outline and a small label while X-ray is on.
-   position: relative is set all the time (not only in X-ray) so switching modes never shifts the layout. */
-[data-xray-label] {
-  position: relative;
-}
-
-html[data-xray='on'] [data-xray-label] {
-  outline: 1px dashed var(--fg);
-  outline-offset: 6px;
-}
-
-html[data-xray='on'] [data-xray-label]::after {
-  content: attr(data-xray-label);
-  /* Same text, with an empty "alternative text" after the slash: screen readers skip the label, so a
-     button's accessible name stays "X-ray" instead of gaining the label. Browsers that don't support
-     the slash syntax ignore this line and keep the one above. */
-  content: attr(data-xray-label) / '';
-  position: absolute;
-  top: -6px;
-  left: 10px;
-  transform: translateY(-50%);
-  z-index: 2;
-  max-width: calc(100% - 20px);
-  padding: 0 7px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-family: var(--font-mono-stack);
-  font-size: 10.5px;
-  font-weight: 500;
-  line-height: 1.6;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--fg);
-  background: var(--bg);
-  border: 1px solid var(--fg);
-  pointer-events: none;
 }
 
 /* ---------- Robot guide highlight ----------

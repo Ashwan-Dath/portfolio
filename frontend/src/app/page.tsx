@@ -27,10 +27,10 @@ export default async function HomePage() {
   return (
     <>
       <Hero notes={notes ?? []} backendAvailable={backendAvailable} demo={demo} />
-      <Section id="work" heading="Work" demo={demo}>
+      <Section id="work" number="01" kicker="Projects I built" heading="Work">
         <ProjectSearch initialProjects={projects ?? []} backendAvailable={backendAvailable} demo={demo} />
       </Section>
-      <Section id="stack" heading="Stack" demo={demo}>
+      <Section id="stack" number="02" kicker="What I work with" heading="Stack">
         <StackSection demo={demo} />
       </Section>
     </>

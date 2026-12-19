@@ -112,10 +112,6 @@
     linear-gradient(180deg, #04070f, #0a1020 55%, var(--bg));
 }
 
-html[data-xray='on'] .hero {
-  background: var(--bg);
-}
-
 .space {
   position: absolute;
   inset: 0;
@@ -131,10 +127,6 @@ html[data-xray='on'] .hero {
   inset: 0;
   pointer-events: none;
   background: linear-gradient(90deg, rgba(5, 8, 17, 0.9) 0%, rgba(5, 8, 17, 0.55) 34%, transparent 56%);
-}
-
-html[data-xray='on'] .scrim {
-  display: none;
 }
 
 .heroGrid {

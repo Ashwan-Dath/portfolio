@@ -1,6 +1,6 @@
 /* components/SiteHeader/SiteHeader.module.css */
 
-/* Sticks to the top while scrolling. The z-index only needs to beat the page's X-ray labels (2). */
+/* Sticks to the top while scrolling, above the page content. */
 .header {
   position: sticky;
   top: 0;

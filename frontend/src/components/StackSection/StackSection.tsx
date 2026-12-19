@@ -3,11 +3,16 @@
  * The Stack section: every skill this site demonstrates, grouped, each with one line of proof and a
  * link to where you can see it (a part of this page, or the file on GitHub). Skills from past work
  * that this site doesn't run (Java, MySQL, AWS) are listed separately, as plain text.
+ * The same list (STACK_SKILLS, below) is shown two ways: as the drawn skill map (SkillMap.tsx) on wide
+ * screens, and as grouped pills that open to show the proof on phones. Both are in the HTML; the CSS shows
+ * one or the other at 860px (the SVG is small, so sending both costs little).
  * Server Component.
- * Used by: app/page.tsx.
+ * Used by: app/page.tsx; SkillMap.tsx reads the tables exported from here.
  */
+import type { CSSProperties } from 'react';
 import { site } from '@/content/site';
 import { githubFileUrl } from '@/lib/repo-links';
+import { SkillMap } from './SkillMap';
 import styles from './StackSection.module.css';
 
 export type StackGroup = 'Front end' | 'Back end' | 'Cloud and delivery';
@@ -34,7 +39,7 @@ export const STACK_SKILLS: readonly StackSkill[] = [
   {
     name: 'CSS',
     group: 'Front end',
-    proof: 'Design tokens, CSS Modules and the blueprint X-ray theme, with no CSS framework.',
+    proof: 'Design tokens, CSS Modules and a light/dark theme, with no CSS framework.',
     href: githubFileUrl('frontend/src/app/globals.css'),
     requiresApi: false,
   },
@@ -103,34 +108,52 @@ export const STACK_SKILLS: readonly StackSkill[] = [
   },
 ];
 
-const GROUPS: readonly StackGroup[] = ['Front end', 'Back end', 'Cloud and delivery'];
+/** The groups in display order, left to right on the map and top to bottom on phones. */
+export const GROUPS: readonly StackGroup[] = ['Front end', 'Back end', 'Cloud and delivery'];
+
+/** Each group's colour (the same teal, orange and yellow as the Lab's board), used by the map and the pills. */
+export const GROUP_COLOUR: Record<StackGroup, string> = {
+  'Front end': '#2ec4b6',
+  'Back end': '#ff6b2c',
+  'Cloud and delivery': '#ffd23f',
+};
 
 /** External links open in a new tab; links to parts of this page don't. */
-function linkProps(href: string) {
+export function linkProps(href: string) {
   return href.startsWith('#') ? {} : { target: '_blank', rel: 'noreferrer' };
 }
 
 export function StackSection({ demo }: { demo: boolean }) {
   return (
     <div className={styles.stack}>
-      <div className={styles.groups}>
+      {/* Wide screens: the drawn map. */}
+      <div className={styles.desktop}>
+        <SkillMap demo={demo} />
+      </div>
+
+      {/* Phones: the same skills as pills; open one to see its proof. --tier gives the pill its group's colour. */}
+      <div className={styles.phones}>
         {GROUPS.map((group) => (
           <div key={group} className={styles.group}>
             <h3 className={styles.groupTitle}>{group}</h3>
-            <ul className={styles.skills}>
+            <div className={styles.pills}>
               {STACK_SKILLS.filter((skill) => skill.group === group).map((skill) => (
-                <li key={skill.name} className={styles.skill}>
-                  <a className={styles.skillName} href={skill.href} {...linkProps(skill.href)}>
-                    {skill.name}
-                  </a>
-                  <p className={styles.proof}>{skill.proof}</p>
-                  {demo && skill.requiresApi && <span className={styles.tag}>Arrives with the API</span>}
-                </li>
+                <details key={skill.name} className={styles.skill} style={{ '--tier': GROUP_COLOUR[group] } as CSSProperties}>
+                  <summary className={styles.pill}>{skill.name}</summary>
+                  <div className={styles.body}>
+                    <p className={styles.proof}>{skill.proof}</p>
+                    <a href={skill.href} {...linkProps(skill.href)}>
+                      {skill.href.startsWith('#') ? 'See it' : 'Code'}
+                    </a>
+                    {demo && skill.requiresApi && <span className={styles.tag}>Arrives with the API</span>}
+                  </div>
+                </details>
               ))}
-            </ul>
+            </div>
           </div>
         ))}
       </div>
+
       <p className={styles.also}>Also worked with: {site.alsoWorkedWith.join(', ')}</p>
     </div>
   );

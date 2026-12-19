@@ -5,7 +5,6 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Note } from '@/lib/api-types';
-import { XrayProvider } from '@/xray/XrayContext';
 import { Guestbook } from './Guestbook';
 
 const TIMINGS = { nextTotalMs: 300, upstreamMs: 260, expressTotalMs: 90, dbMs: 40, coldStart: false, simulated: false };
@@ -15,11 +14,7 @@ function fakeResponse(status: number, body: unknown): Response {
 }
 
 function renderGuestbook(props: Partial<{ initialNotes: Note[]; backendAvailable: boolean; demo: boolean }> = {}) {
-  render(
-    <XrayProvider>
-      <Guestbook initialNotes={[]} backendAvailable demo={false} {...props} />
-    </XrayProvider>,
-  );
+  render(<Guestbook initialNotes={[]} backendAvailable demo={false} {...props} />);
 }
 
 /** Fills in the form and submits it. */

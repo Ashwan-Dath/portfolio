@@ -1,0 +1,389 @@
+/* components/Hero/HeroBackdrop.module.css
+   The five hero backgrounds under evaluation (HeroBackdrop.tsx). Each is large, low-contrast and slow, and
+   none contains text. --px/--py come from PointerGlow on the hero (0..1) for the parallax of B3 and B5. */
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* ---------- B1 dot field ---------- */
+.dots {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------- B2 data streams ----------
+   Each line is a hairline with a bright pulse (the span) racing along it. The whole field fades out under the
+   headline on the left. */
+.streams {
+  position: absolute;
+  inset: 0;
+  mask-image: linear-gradient(90deg, transparent 0, black 30%, black 100%);
+}
+
+.stream {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--top);
+  height: 1px;
+  opacity: var(--o);
+  background: linear-gradient(90deg, transparent, var(--line) 15%, var(--line) 85%, transparent);
+}
+
+.stream span {
+  position: absolute;
+  left: -260px;
+  top: -0.5px;
+  width: 260px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+}
+
+/* ---------- B3 wireframe sphere ---------- */
+.sphereParallax {
+  position: absolute;
+  right: 6%;
+  top: 50%;
+  width: 440px;
+  height: 440px;
+  margin-top: -220px;
+  transform: translate(calc((var(--px, 0.5) - 0.5) * -24px), calc((var(--py, 0.5) - 0.5) * -16px));
+  transition: transform 0.7s var(--ease-out);
+  opacity: 0.45;
+}
+
+.sphere {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: rotateX(-18deg);
+}
+
+.meridian,
+.parallel {
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+}
+
+.meridian {
+  transform: rotateY(calc(var(--n) * 22.5deg));
+}
+
+.parallel {
+  border-color: #2ec4b6;
+  transform: rotateX(90deg) translateZ(var(--z)) scale(var(--s));
+}
+
+/* ---------- B4 scanning grid ---------- */
+.scan {
+  position: absolute;
+  inset: 0;
+}
+
+/* A soft teal band that crosses the hero from left to right. */
+.scanLine {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 44%, rgba(46, 196, 182, 0.22) 50%, transparent 56%);
+  transform: translateX(-100%);
+}
+
+/* An orange pulse breathing behind the cards. */
+.scanPulse {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 72% 58%, rgba(255, 107, 44, 0.22), transparent 42%);
+  opacity: 0.6;
+}
+
+/* ---------- B5 orbit rings ---------- */
+.orbitsParallax {
+  position: absolute;
+  right: 4%;
+  top: -140px;
+  width: 560px;
+  height: 560px;
+  transform: translate(calc((var(--px, 0.5) - 0.5) * -20px), calc((var(--py, 0.5) - 0.5) * -14px));
+  transition: transform 0.7s var(--ease-out);
+}
+
+.orbits {
+  position: absolute;
+  inset: 0;
+}
+
+/* Dashed ring --k, with a glowing satellite at its top that the rotation carries round. */
+.orbit {
+  position: absolute;
+  inset: calc(var(--k) * 56px);
+  border: 1px dashed color-mix(in oklab, var(--accent) 50%, transparent);
+  border-radius: 50%;
+}
+
+.orbit::after {
+  content: '';
+  position: absolute;
+  top: -5px;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: 0 0 12px var(--c);
+}
+
+@media (max-width: 900px) {
+  .sphereParallax {
+    width: 300px;
+    height: 300px;
+    margin-top: -150px;
+    right: -10%;
+  }
+
+  .orbitsParallax {
+    width: 400px;
+    height: 400px;
+    right: -20%;
+  }
+
+  .orbit {
+    inset: calc(var(--k) * 40px);
+  }
+}
+
+/* ---------- B6 isometric block wave ----------
+   A grid of blocks seen from the Lab's isometric angle, each lifting in turn so a wave rolls across the field. */
+.blocks {
+  position: absolute;
+  inset: 0;
+  perspective: 1400px;
+  opacity: 0.32;
+}
+
+.blockGrid {
+  position: absolute;
+  left: 50%;
+  top: 58%;
+  display: grid;
+  grid-template-columns: repeat(12, 46px);
+  gap: 12px;
+  transform: translate(-50%, -50%) rotateX(60deg) rotateZ(45deg);
+  transform-style: preserve-3d;
+}
+
+.block {
+  position: relative;
+  width: 46px;
+  height: 46px;
+  background: color-mix(in oklab, var(--c) 85%, white);
+  transform-style: preserve-3d;
+}
+
+/* The two visible sides of each block. */
+.block::before,
+.block::after {
+  content: '';
+  position: absolute;
+  background: var(--c);
+}
+
+.block::before {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 28px;
+  transform-origin: bottom;
+  transform: rotateX(-90deg);
+  background: color-mix(in oklab, var(--c) 70%, black);
+}
+
+.block::after {
+  top: 0;
+  bottom: 0;
+  right: 0;
+  width: 28px;
+  transform-origin: right;
+  transform: rotateY(90deg);
+  background: color-mix(in oklab, var(--c) 55%, black);
+}
+
+/* ---------- B7 wave terrain, B8 constellation (canvases) ---------- */
+.terrain,
+.constellation {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* The sea fades out under the headline on the left. */
+.terrain {
+  mask-image: linear-gradient(90deg, transparent 0, black 35%, black 100%);
+}
+
+/* ---------- B9 morphing blobs ----------
+   Three saturated shapes, blurred, blended into the paper, changing form as they drift. Stronger than a glow. */
+.blobs {
+  position: absolute;
+  inset: 0;
+  filter: blur(36px);
+  opacity: 0.32;
+}
+
+:global(html[data-theme='dark']) .blobs {
+  opacity: 0.5;
+}
+
+.blob {
+  position: absolute;
+  width: 46vw;
+  height: 46vw;
+  max-width: 640px;
+  max-height: 640px;
+  border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;
+  mix-blend-mode: screen;
+}
+
+:global(html:not([data-theme='dark'])) .blob {
+  mix-blend-mode: multiply;
+}
+
+.blobTeal {
+  left: -8%;
+  top: -20%;
+  background: #2ec4b6;
+}
+
+.blobOrange {
+  right: -10%;
+  top: 20%;
+  background: #ff6b2c;
+}
+
+.blobBlue {
+  left: 30%;
+  bottom: -40%;
+  background: #1e4ed0;
+}
+
+/* ---------- Motion (not for visitors who prefer reduced motion) ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .block {
+    animation: block-lift 3.6s ease-in-out calc((var(--x) + var(--y)) * -0.22s) infinite;
+  }
+
+  .blob {
+    animation:
+      blob-morph 14s ease-in-out infinite alternate,
+      blob-drift 26s ease-in-out infinite alternate;
+  }
+
+  .blobOrange {
+    animation-delay: -5s, -9s;
+  }
+
+  .blobBlue {
+    animation-delay: -9s, -17s;
+  }
+
+  .stream span {
+    animation: run var(--d) linear var(--delay) infinite;
+  }
+
+  .sphere {
+    animation: spin 26s linear infinite;
+  }
+
+  .scanLine {
+    animation: scan-across 7s linear infinite;
+  }
+
+  .scanPulse {
+    animation: scan-pulse 4s ease-in-out infinite;
+  }
+
+  .orbit {
+    animation: turn calc(16s + var(--k) * 7s) linear infinite;
+  }
+}
+
+@keyframes run {
+  to {
+    transform: translateX(calc(100vw + 520px));
+  }
+}
+
+@keyframes spin {
+  from {
+    transform: rotateX(-18deg) rotateY(0deg);
+  }
+  to {
+    transform: rotateX(-18deg) rotateY(360deg);
+  }
+}
+
+@keyframes scan-across {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes scan-pulse {
+  0%,
+  100% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes block-lift {
+  0%,
+  100% {
+    transform: translateZ(0);
+  }
+  50% {
+    transform: translateZ(34px);
+  }
+}
+
+@keyframes blob-morph {
+  0% {
+    border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;
+  }
+  50% {
+    border-radius: 30% 60% 70% 40% / 50% 60% 30% 60%;
+  }
+  100% {
+    border-radius: 45% 55% 40% 60% / 35% 45% 65% 55%;
+  }
+}
+
+@keyframes blob-drift {
+  from {
+    transform: translate(0, 0) rotate(0deg) scale(1);
+  }
+  to {
+    transform: translate(10%, 8%) rotate(40deg) scale(1.15);
+  }
+}

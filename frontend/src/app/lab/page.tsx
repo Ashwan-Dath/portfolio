@@ -13,8 +13,8 @@
  * Apart from the canvas, everything is plain CSS (scroll-driven animations, 3D transforms, registered custom
  * properties) plus the small PointerGlow component; no animation library. Browsers without scroll-driven
  * animations get a clean static layout, and visitors who prefer reduced motion get no movement.
- * The page is a "dark room": data-theme="lab" switches the site palette to deep-space colours (globals.css).
- * Server Component: only SpaceHero, PointerGlow and the X-ray toggle run in the browser.
+ * The page is a "dark room": data-lab on its root switches the site palette to deep-space colours (globals.css).
+ * Server Component: only SpaceHero and PointerGlow run in the browser.
  */
 import type { Metadata } from 'next';
 import Image from 'next/image';
@@ -23,8 +23,7 @@ import type { CSSProperties } from 'react';
 import { Robot3D } from '@/components/ChatWidget/Robot3D';
 import { RequestJourney } from '@/components/RequestJourney/RequestJourney';
 import { site } from '@/content/site';
-import { STAGES, type JourneyState } from '@/lib/journey';
-import { XrayToggle } from '@/xray/XrayToggle';
+import { EXAMPLE_RUN, STAGES } from '@/lib/journey';
 import { ArchitectureFlow } from './ArchitectureFlow';
 import styles from './lab.module.css';
 import { PointerGlow } from './PointerGlow';
@@ -41,21 +40,6 @@ export const metadata: Metadata = {
 const HEADLINE = 'Built to move.';
 let letterNumber = 0;
 const HEADLINE_WORDS = HEADLINE.split(' ').map((word) => [...word].map((char) => ({ char, i: letterNumber++ })));
-
-/** A real note's trip through the stack, measured on a laptop against the Neon database in Singapore. */
-const MEASURED_RUN: JourneyState = {
-  status: 'done',
-  totalMs: 613,
-  coldStart: false,
-  simulated: false,
-  stages: [
-    { id: 'browser', ms: 119 },
-    { id: 'nextjs', ms: 2 },
-    { id: 'network', ms: 12 },
-    { id: 'express', ms: 5 },
-    { id: 'postgres', ms: 475 },
-  ],
-};
 
 /** The technique cards: what each one is, and the CSS that does it. */
 const TECHNIQUES = [
@@ -111,7 +95,7 @@ const cssVars = (vars: Record<string, string | number>) => vars as CSSProperties
 
 export default function LabPage() {
   return (
-    <div className={styles.lab} data-theme="lab">
+    <div className={styles.lab} data-lab="">
       {/* Thin bar at the top that fills as you scroll the page. */}
       <div className={styles.progress} aria-hidden="true" />
 
@@ -157,7 +141,6 @@ export default function LabPage() {
               <PointerGlow
                 key={technique.title}
                 className={`${styles.card} ${styles[`card${index + 1}`] ?? ''}`}
-                xrayLabel={index === 0 ? 'Revealed by view(), lit by --px and --py' : undefined}
               >
                 <div className={styles.cardInner}>
                   <h3 className={styles.cardTitle}>{technique.title}</h3>
@@ -187,7 +170,7 @@ export default function LabPage() {
                 ))}
               </ol>
             </div>
-            <div className={styles.isoScene} data-xray-label="Scroll-driven 3D: view-timeline + @property --gap/--fan/--orb">
+            <div className={styles.isoScene}>
               <div className={styles.isoStack}>
                 {STAGES.map((stage, index) => (
                   <div key={stage.id} className={styles.plate} style={cssVars({ '--i': STAGES.length - 1 - index })}>
@@ -208,7 +191,7 @@ export default function LabPage() {
 
       {/* ---------- Counters ---------- */}
       <section className={styles.section} aria-label="This site in numbers">
-        <div className={`container ${styles.stats}`} data-xray-label="Counters: @property + counter() + view()">
+        <div className={`container ${styles.stats}`}>
           {STATS.map((stat) => (
             <div key={stat.label} className={styles.stat} aria-label={`${stat.value} ${stat.label}`}>
               {/* The real number is in the HTML; the animated counter replaces it only where supported. */}
@@ -231,11 +214,11 @@ export default function LabPage() {
               Up close
             </h2>
           </div>
-          <div className={styles.galleryViewport} data-xray-label="Scroll-driven horizontal track">
+          <div className={styles.galleryViewport}>
             <div className={styles.galleryTrack}>
               <figure className={styles.galleryCard}>
                 <div className={styles.galleryMedia}>
-                  <RequestJourney state={MEASURED_RUN} />
+                  <RequestJourney state={EXAMPLE_RUN} />
                 </div>
                 <figcaption className={styles.caption}>
                   A real note, measured: 613 ms from a laptop to the database in Singapore. The live component, not a
@@ -277,9 +260,14 @@ export default function LabPage() {
           <h2 id="closing-heading" className={styles.sectionTitle}>
             See how it&apos;s built
           </h2>
-          <p className={styles.lede}>Switch on X-ray and every part of this page names the technique behind it.</p>
+          <p className={styles.lede}>
+            Every technique on this page is plain CSS and a little React, with no animation library. The code is on
+            GitHub.
+          </p>
           <div className={styles.ctas}>
-            <XrayToggle variant="cta" />
+            <a className="btn btn-primary" href={site.repoUrl} target="_blank" rel="noreferrer">
+              View the code
+            </a>
             <Link className="btn btn-ghost" href="/">
               Back to the portfolio
             </Link>

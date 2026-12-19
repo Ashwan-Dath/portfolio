@@ -1,8 +1,8 @@
 /**
  * lib/repo-links.ts
- * Builds links to files in this project's GitHub repository, so X-ray mode can say
+ * Builds links to files in this project's GitHub repository, so the Stack section can say
  * "here is the exact code" and an engineer can click straight to it.
- * Used by: xray/XrayPanel and components/StackSection.
+ * Used by: components/StackSection.
  */
 import { site } from '@/content/site';
 

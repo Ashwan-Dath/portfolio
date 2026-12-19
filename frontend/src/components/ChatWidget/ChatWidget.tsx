@@ -55,7 +55,6 @@ export const GREETING_LINES: readonly string[] = [
 export const TALK_LINES: readonly string[] = [
   'Ask me about my tech stack!',
   'I build with React, Next.js and Node.js.',
-  'Psst... press X for X-ray mode.',
   'Leave a note and watch it travel!',
   'Click me to chat!',
 ];
@@ -527,7 +526,6 @@ export function ChatWidget() {
           role="dialog"
           aria-labelledby={titleId}
           onKeyDown={handleKeyDown}
-          data-xray-label="Client component, scripted answers for now"
         >
           <div className={styles.header}>
             <div>

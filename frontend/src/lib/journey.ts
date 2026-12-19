@@ -104,6 +104,24 @@ export type JourneyAction =
 export const initialJourneyState: JourneyState = { status: 'idle' };
 
 /**
+ * A real note's trip through the stack, measured on 11 Dec 2026 from a laptop to the Neon database in Singapore.
+ * The home page shows it as a ghost in the chart before the visitor sends a note; the Lab gallery shows it live.
+ */
+export const EXAMPLE_RUN: JourneyState = {
+  status: 'done',
+  totalMs: 613,
+  coldStart: false,
+  simulated: false,
+  stages: [
+    { id: 'browser', ms: 119 },
+    { id: 'nextjs', ms: 2 },
+    { id: 'network', ms: 12 },
+    { id: 'express', ms: 5 },
+    { id: 'postgres', ms: 475 },
+  ],
+};
+
+/**
  * State machine for the journey (used with React's useReducer).
  * A result is only accepted while a note is being sent; a late answer arriving in any other
  * state is ignored, which protects against out-of-order updates.

@@ -1,0 +1,204 @@
+/* components/StackSection/skill-map.module.css
+   The skill map (SkillMap.tsx): three clusters of glowing dots joined by wires, in one SVG.
+   Static by default: the finished map, every wire drawn. Where the browser supports scroll-driven animation
+   (and motion isn't reduced) the wires draw themselves and the dots pop in, cluster by cluster, as the map
+   scrolls into view. Each element's cluster sets two variables inline (see SkillMap.tsx):
+   --tier, its colour (teal, orange or yellow), and --range, its slice of the scroll. */
+
+.map {
+  display: block;
+}
+
+/* overflow: visible lets a blurb clamped to the edge show its drop shadow instead of clipping it. */
+.board {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* ---------- Cluster titles ---------- */
+.title {
+  font-family: var(--font-mono-stack);
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  fill: var(--tier);
+}
+
+/* ---------- Wires ---------- */
+/* Dim until a dot lights them. pathLength={1} on the element makes a dash of 1 the whole wire, so the offset
+   can hide any part of it: 0 shows it all (the static map), 1 hides it (the start of the drawing). */
+.wire {
+  fill: none;
+  stroke: var(--tier);
+  stroke-opacity: 0.35;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+
+/* Bright copies of a dot's own wires, kept inside that dot's group so a plain descendant selector can show them
+   on hover (CSS can't reach back to an earlier sibling without :has(), and each wire belongs to two dots).
+   They can't take pointer events, or hovering an empty stretch of wire would light the dot. */
+.lit {
+  fill: none;
+  stroke: var(--tier);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  opacity: 0;
+  pointer-events: none;
+  filter: drop-shadow(0 0 6px color-mix(in oklab, var(--tier) 70%, transparent));
+  transition: opacity 0.18s ease;
+}
+
+/* The lights travelling along the wires. */
+.packet {
+  fill: var(--tier);
+  filter: drop-shadow(0 0 5px var(--tier));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .packets {
+    display: none;
+  }
+}
+
+/* ---------- Dots ---------- */
+/* The link holds the dot and its label; it is what pops in on scroll and what the keyboard focuses. fill-box
+   makes the pop scale around the dot and label, not the SVG's corner. */
+.link {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* The faint ink edge keeps the yellow dots visible on the light paper. */
+.dot {
+  fill: var(--tier);
+  stroke: color-mix(in oklab, var(--fg) 25%, transparent);
+  stroke-width: 1;
+  filter: drop-shadow(0 0 7px color-mix(in oklab, var(--tier) 75%, transparent));
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.18s var(--ease-out);
+}
+
+.label {
+  font-family: var(--font-mono-stack);
+  font-size: 13px;
+  fill: var(--fg);
+  text-anchor: middle;
+}
+
+/* Hover or keyboard focus on a dot: the dot grows (its glow grows with it) and its wires light up. The focus
+   lands on the link inside the group, so the group looks for a focused descendant with :has(). */
+.node:hover .dot,
+.node:has(:focus-visible) .dot {
+  transform: scale(1.3);
+}
+
+.node:hover .lit,
+.node:has(:focus-visible) .lit {
+  opacity: 1;
+}
+
+/* ---------- Blurbs ---------- */
+/* Hidden until its dot is hovered or focused. No pointer events, or hovering the empty space above a dot would
+   show it. */
+.tip {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease;
+}
+
+.node:hover .tip,
+.node:has(:focus-visible) .tip {
+  opacity: 1;
+}
+
+.tipBox {
+  fill: var(--surface);
+  stroke: var(--tier);
+  stroke-width: 1.2;
+  filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.25));
+}
+
+.tipBar {
+  fill: var(--tier);
+}
+
+.tipText {
+  font-family: var(--font-mono-stack);
+  font-size: 12px;
+  fill: var(--fg);
+}
+
+.tipTag {
+  fill: var(--muted);
+}
+
+/* ======================================================================================================
+   Scroll-driven drawing: only where the browser supports it and motion isn't reduced. Everything above stays
+   as the complete, static map underneath.
+   ====================================================================================================== */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* The timeline follows the wrapper (a normal block), not the SVG's children, which can't carry one. */
+    .map {
+      view-timeline: --skills block;
+    }
+
+    /* Wires draw from start to end during their cluster's slice of the scroll. */
+    .wire {
+      animation: draw linear both;
+      animation-timeline: --skills;
+      animation-range: var(--range);
+    }
+
+    /* Dots and labels snap into place during the same slice. */
+    .link {
+      animation: snap-in linear both;
+      animation-timeline: --skills;
+      animation-range: var(--range);
+    }
+
+    /* The packets only appear once the last cluster has drawn. */
+    .packets {
+      animation: fade-in linear both;
+      animation-timeline: --skills;
+      animation-range: entry 25% cover 50%;
+    }
+  }
+}
+
+/* ---------- Keyframes ---------- */
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes snap-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

@@ -1,7 +1,8 @@
 /**
  * db/seed.ts
- * Loads seed/projects.json into the projects table. The file is the single source of truth:
- * projects in the file are added or updated, and projects no longer in the file are removed.
+ * Loads seed/projects.json into the projects table: projects in the file are added or updated (matched by
+ * slug). It never deletes anything, so projects you added straight in the database survive a reseed; remove
+ * a project in the Neon console if you no longer want it.
  * Safe to run any number of times. Edit the JSON, run `npm run seed`, and the site shows the change.
  * Used by: db/cli.ts (`npm run seed`), locally and in the deploy workflow.
  */
@@ -40,7 +41,7 @@ export function parseSeedProjects(json: unknown): SeedProject[] {
   return result.data;
 }
 
-/** Upserts every project in `file` and deletes the rest, all in one transaction. Returns the count. */
+/** Upserts every project in `file`, all in one transaction. Returns the count. */
 export async function seedProjects(pool: Pool, file: string, log: (message: string) => void): Promise<number> {
   const projects = parseSeedProjects(JSON.parse(await readFile(file, 'utf8')));
   const client = await pool.connect();
@@ -67,8 +68,6 @@ export async function seedProjects(pool: Pool, file: string, log: (message: stri
         ],
       );
     }
-    // Remove projects that were deleted from the file.
-    await client.query('DELETE FROM projects WHERE slug <> ALL($1::text[])', [projects.map((p) => p.slug)]);
     await client.query('COMMIT');
   } catch (error) {
     await client.query('ROLLBACK');

@@ -1,6 +1,15 @@
 /* components/RequestJourney/RequestJourney.module.css
    A timing chart in drawing style: three columns (layer, time bar, milliseconds), hairline rules,
-   mono numbers that line up. Bars only animate transform and opacity, which keeps it smooth. */
+   mono numbers that line up. Bars only animate transform and opacity, which keeps it smooth. While sending, a
+   packet falls down the rows; on a result the numbers count up (a registered --count property, where
+   supported), each bar lands with a flash and the summary stamps in once the replay has finished. */
+
+/* Registered, so the browser can animate it like a number (same declaration as the Lab's counters). */
+@property --count {
+  syntax: '<integer>';
+  inherits: false;
+  initial-value: 0;
+}
 
 .journey {
   display: grid;
@@ -33,11 +42,26 @@
 }
 
 .stages {
+  position: relative;
   display: grid;
   gap: 4px;
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+/* While sending: a packet falls from the first row to the last, down the left edge of the time column. */
+.journey[data-status='sending'] .stages::after {
+  content: '';
+  position: absolute;
+  top: 15px;
+  left: calc(9.5rem + 12px - 4px);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #fff4e4;
+  box-shadow: 0 0 10px 3px rgba(255, 107, 44, 0.8);
+  animation: fall 1.5s ease-in-out infinite;
 }
 
 .stage {
@@ -80,8 +104,9 @@
   transform-origin: left center;
 }
 
+/* --stage-delay is the orb's descent on the stage above (0 when there is no stage): the bars wait for it. */
 .stage[data-state='done'] .bar {
-  animation: draw var(--duration, 300ms) linear var(--delay, 0ms) forwards;
+  animation: draw var(--duration, 300ms) linear calc(var(--stage-delay, 0ms) + var(--delay, 0ms)) forwards;
 }
 
 @keyframes draw {
@@ -100,7 +125,48 @@
 /* Each number appears when its bar has finished drawing. */
 .stage[data-state='done'] .ms {
   color: var(--fg);
-  animation: appear 0.2s var(--ease-out) calc(var(--delay, 0ms) + var(--duration, 0ms)) both;
+  animation: appear 0.2s var(--ease-out) calc(var(--stage-delay, 0ms) + var(--delay, 0ms) + var(--duration, 0ms)) both;
+}
+
+/* A ring of light where the bar lands, at its right end, the moment it finishes drawing. */
+.stage[data-state='done'] .track::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: calc(var(--start, 0%) + var(--width, 0%));
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 50%;
+  border: 2px solid #ff6b2c;
+  opacity: 0;
+  animation: land 0.6s var(--ease-out) calc(var(--stage-delay, 0ms) + var(--delay, 0ms) + var(--duration, 0ms)) both;
+}
+
+/* The summary stamps in once the whole replay has finished. */
+.journey[data-status='done'] .summary {
+  animation: stamp 0.45s var(--ease-out) var(--reveal, 0ms) both;
+}
+
+/* Where the browser can animate a registered number, the milliseconds count up while the bar draws: the real
+   text is hidden and a counter is shown instead. Elsewhere the text simply appears. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .stage[data-state='done'] .msLive {
+      counter-reset: count var(--count);
+      animation:
+        appear 0.2s var(--ease-out) calc(var(--stage-delay, 0ms) + var(--delay, 0ms)) both,
+        count-up var(--duration, 300ms) linear calc(var(--stage-delay, 0ms) + var(--delay, 0ms)) both;
+    }
+
+    .stage[data-state='done'] .msLive::after {
+      content: counter(count) ' ms';
+    }
+
+    .stage[data-state='done'] .msLive .msText {
+      display: none;
+    }
+  }
 }
 
 @keyframes appear {
@@ -109,6 +175,59 @@
   }
   to {
     opacity: 1;
+  }
+}
+
+@keyframes count-up {
+  from {
+    --count: 0;
+  }
+  to {
+    --count: var(--to, 0);
+  }
+}
+
+@keyframes land {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.2);
+  }
+}
+
+@keyframes stamp {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(0) scale(1.02);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+/* Five rows of 38px plus 4px gaps: the packet falls from the first row's centre to the last one's. */
+@keyframes fall {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  10%,
+  90% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(calc(4 * 42px));
+    opacity: 0;
   }
 }
 
@@ -165,6 +284,16 @@
   color: var(--muted);
 }
 
+/* Ghost: an example run shown before the visitor's first note. Faded bars and muted numbers say
+   "this is a sample", so the visitor's own run reads as the real thing when it replaces it. */
+.journey[data-ghost] .bar {
+  opacity: 0.35;
+}
+
+.journey[data-ghost] .stage[data-state='done'] .ms {
+  color: var(--muted);
+}
+
 @media (max-width: 520px) {
   .head,
   .stage {
@@ -173,11 +302,1131 @@
   }
 }
 
-/* Reduced motion: no sweeping scan line, just a steady half-tone lane while sending. */
+@media (max-width: 520px) {
+  .journey[data-status='sending'] .stages::after {
+    left: calc(6.8rem + 8px - 4px);
+  }
+}
+
+/* Reduced motion: no sweeping scan line or falling packet, just a steady half-tone lane while sending; the
+   landing flash and the stamp are skipped too (the bars and numbers still appear at once). */
 @media (prefers-reduced-motion: reduce) {
   .stage[data-state='active'] .track::before {
     animation: none;
     transform: scaleX(1);
     opacity: 0.4;
+  }
+
+  .journey[data-status='sending'] .stages::after,
+  .stage[data-state='done'] .track::after {
+    display: none;
+  }
+
+  .journey[data-status='done'] .summary {
+    animation: none;
+  }
+}
+
+/* ---------- After Send: three replays under evaluation (design/variants.ts) ----------
+   Rendered only for the visitor's own note without reduced motion, so no media query is needed here. Their
+   lengths match STAGE_MS in RequestJourney.tsx; the bars below wait that long (--stage-delay). Each plays
+   1.3 s per layer: 20% of a 6.5 s run. */
+.stageNote {
+  margin-top: 8px;
+  font-family: var(--font-mono-stack);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+/* ---- JA metro line: a vertical line with five stations; the note rides down, the line fills behind it ---- */
+.metro {
+  position: relative;
+  padding: 6px 0 2px 34px;
+}
+
+.metro::before,
+.metro::after {
+  content: '';
+  position: absolute;
+  left: 11px;
+  top: 29px;
+  width: 2px;
+  height: 184px;
+  background: var(--line);
+}
+
+.metro::after {
+  background: #ff6b2c;
+  transform: scaleY(0);
+  transform-origin: top;
+}
+
+.metro[data-phase='done']::after {
+  animation: metro-fill 5.2s linear both;
+}
+
+.metroList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.metroStop {
+  position: relative;
+  height: 46px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.metroStop b {
+  min-width: 7rem;
+  font-weight: 650;
+}
+
+.metroStop::before {
+  content: '';
+  position: absolute;
+  left: -29px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 2px solid var(--line);
+}
+
+.metroMs {
+  font-family: var(--font-mono-stack);
+  font-size: 12px;
+  opacity: 0;
+}
+
+.metro[data-phase='done'] .metroStop {
+  animation: stop-text 0.3s linear calc(var(--k) * 1.3s) both;
+}
+
+.metro[data-phase='done'] .metroStop::before {
+  animation: stop-light 0.4s var(--ease-out) calc(var(--k) * 1.3s) both;
+}
+
+.metro[data-phase='done'] .metroMs {
+  animation: ms-in 0.3s var(--ease-out) calc(var(--k) * 1.3s + 0.3s) both;
+}
+
+/* The note: waits at the first station while sending, rides down once the timings are in. */
+.metroDot {
+  position: absolute;
+  left: 4px;
+  top: 21px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff4e4, #ffd23f 40%, #ff6b2c 75%);
+  box-shadow: 0 0 14px 4px rgba(255, 107, 44, 0.6);
+  animation: dot-wait 1.2s ease-in-out infinite;
+}
+
+.metro[data-phase='done'] .metroDot {
+  animation: ride 6.5s linear both;
+}
+
+/* ---- JB pipeline gates: the note (a paper card) drops through five gates, each opens in its layer colour ---- */
+.pipe {
+  position: relative;
+  height: calc(34px + 5 * 44px);
+}
+
+.pipeNote {
+  position: absolute;
+  right: 14px;
+  top: 0;
+  z-index: 1;
+  padding: 5px 9px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #1b2246;
+  background: #fff4e4;
+  border-radius: var(--radius);
+  box-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.5);
+  animation: note-wait 1.2s ease-in-out infinite;
+}
+
+.pipe[data-phase='done'] .pipeNote {
+  animation: note-drop 6.5s linear both;
+}
+
+.gate {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(34px + var(--k) * 44px);
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px;
+  font-size: 13px;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.gate b {
+  font-weight: 650;
+}
+
+.gateMs {
+  font-family: var(--font-mono-stack);
+  font-size: 12px;
+  opacity: 0;
+}
+
+.pipe[data-phase='done'] .gate {
+  animation: gate-on 0.4s var(--ease-out) calc(var(--k) * 1.3s) both;
+}
+
+.pipe[data-phase='done'] .gateMs {
+  animation: ms-in 0.3s var(--ease-out) calc(var(--k) * 1.3s + 0.3s) both;
+}
+
+.pipe .stageNote {
+  position: absolute;
+  left: 0;
+  bottom: -24px;
+}
+
+/* ---- JC console log: the journey types itself out, one layer per line, with a blinking caret ---- */
+.log {
+  display: grid;
+  gap: 6px;
+  padding: 4px 0;
+  font-family: var(--font-mono-stack);
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.logLine {
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  clip-path: inset(0 100% 0 0);
+  animation: type 0.9s steps(24, end) calc(var(--k) * 1.1s) both;
+}
+
+.logLine b {
+  font-weight: 500;
+  color: #2ec4b6;
+}
+
+.logLine em {
+  font-style: normal;
+  color: var(--fg);
+}
+
+.logSum {
+  color: #ffd23f;
+}
+
+/* The caret blinks after the line being typed: the sending line, and the summary once done. */
+.log[data-phase='sending'] .logLine::after,
+.logSum::after {
+  content: '';
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  margin-left: 4px;
+  vertical-align: -2px;
+  background: #ff6b2c;
+  animation: caret 0.8s steps(1) infinite;
+}
+
+/* ---- JD horizontal metro: the same line laid across the card, the note sliding station to station ---- */
+.hmetro {
+  position: relative;
+  padding: 12px 0 2px;
+}
+
+.hmetro::before,
+.hmetro::after {
+  content: '';
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  top: 18px;
+  height: 2px;
+  background: var(--line);
+}
+
+.hmetro::after {
+  background: #ff6b2c;
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.hmetro[data-phase='done']::after {
+  animation: metro-fill-x 5.2s linear both;
+}
+
+.hmetroList {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hmetroStop {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding-top: 20px;
+  font-size: 12px;
+  text-align: center;
+  color: var(--muted);
+}
+
+.hmetroStop b {
+  font-weight: 650;
+}
+
+.hmetroStop::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 2px solid var(--line);
+}
+
+.hmetro[data-phase='done'] .hmetroStop {
+  animation: stop-text 0.3s linear calc(var(--k) * 1.3s) both;
+}
+
+.hmetro[data-phase='done'] .hmetroStop::before {
+  animation: stop-light 0.4s var(--ease-out) calc(var(--k) * 1.3s) both;
+}
+
+.hmetro[data-phase='done'] .metroMs {
+  animation: ms-in 0.3s var(--ease-out) calc(var(--k) * 1.3s + 0.3s) both;
+}
+
+.hmetroDot {
+  position: absolute;
+  top: 11px;
+  left: 10%;
+  width: 16px;
+  height: 16px;
+  margin-left: -8px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff4e4, #ffd23f 40%, #ff6b2c 75%);
+  box-shadow: 0 0 14px 4px rgba(255, 107, 44, 0.6);
+  animation: dot-wait 1.2s ease-in-out infinite;
+}
+
+.hmetro[data-phase='done'] .hmetroDot {
+  /* left, not transform: the stations are a fifth of the card apart, whatever its width. One dot: cheap. */
+  animation: ride-x 6.5s linear both;
+}
+
+/* ---- JE curved route: a wave of track through five stations; the note follows the curve (offset-path) ---- */
+.route {
+  position: relative;
+}
+
+.routeSvg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.routeTrack {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 2;
+}
+
+.routeFill {
+  fill: none;
+  stroke: #ff6b2c;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+.route[data-phase='done'] .routeFill {
+  animation: draw-route 5.2s linear both;
+}
+
+.routeStopDot {
+  fill: var(--surface);
+  stroke: var(--line);
+  stroke-width: 2;
+}
+
+.routeName {
+  font-size: 11px;
+  font-weight: 650;
+  fill: var(--muted);
+}
+
+.routeMs {
+  font-family: var(--font-mono-stack);
+  font-size: 10.5px;
+  fill: var(--fg);
+  opacity: 0;
+}
+
+.route[data-phase='done'] .routeStopDot {
+  animation: stop-light-svg 0.4s var(--ease-out) calc(var(--k) * 1.3s) both;
+}
+
+.route[data-phase='done'] .routeName {
+  animation: name-light 0.3s linear calc(var(--k) * 1.3s) both;
+}
+
+.route[data-phase='done'] .routeMs {
+  animation: appear 0.3s var(--ease-out) calc(var(--k) * 1.3s + 0.3s) both;
+}
+
+.routeNote {
+  fill: #fff4e4;
+  stroke: #ff6b2c;
+  stroke-width: 3;
+  filter: drop-shadow(0 0 8px #ff6b2c);
+  offset-distance: 0%;
+  animation: dot-wait 1.2s ease-in-out infinite;
+}
+
+.route[data-phase='done'] .routeNote {
+  animation: ride-route 6.5s linear both;
+}
+
+/* ---- JF round trip: the request rides down the stations, the response rides back up with the times ---- */
+.trip {
+  position: relative;
+  padding: 6px 0 2px 34px;
+}
+
+/* Two rails: the request's on the left of the names, the response's on the right. */
+.trip::before,
+.trip::after {
+  content: '';
+  position: absolute;
+  top: 29px;
+  width: 2px;
+  height: 184px;
+  background: var(--line);
+}
+
+.trip::before {
+  left: 11px;
+}
+
+.trip::after {
+  right: 11px;
+}
+
+.tripList {
+  margin: 0;
+  padding: 0 34px 0 0;
+  list-style: none;
+}
+
+.tripStop {
+  position: relative;
+  height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.tripStop b {
+  font-weight: 650;
+}
+
+.tripStop::before,
+.tripStop::after {
+  content: '';
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 2px solid var(--line);
+}
+
+.tripStop::before {
+  left: -29px;
+}
+
+.tripStop::after {
+  right: -29px;
+}
+
+/* Down: station k lights orange at k * 1.3 s. Up: the response reaches station k at 6.5 s + (4 - k) * 0.4 s,
+   which is when its milliseconds appear and the right-hand stop turns teal. */
+.trip[data-phase='done'] .tripStop {
+  animation: stop-text 0.3s linear calc(var(--k) * 1.3s) both;
+}
+
+.trip[data-phase='done'] .tripStop::before {
+  animation: stop-light 0.4s var(--ease-out) calc(var(--k) * 1.3s) both;
+}
+
+.trip[data-phase='done'] .tripStop::after {
+  animation: stop-light-teal 0.4s var(--ease-out) calc(6.5s + (4 - var(--k)) * 0.4s) both;
+}
+
+.trip[data-phase='done'] .metroMs {
+  animation: ms-in 0.3s var(--ease-out) calc(6.5s + (4 - var(--k)) * 0.4s) both;
+}
+
+.tripDot {
+  position: absolute;
+  top: 21px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+}
+
+.tripRequest {
+  left: 4px;
+  background: radial-gradient(circle at 35% 35%, #fff4e4, #ffd23f 40%, #ff6b2c 75%);
+  box-shadow: 0 0 14px 4px rgba(255, 107, 44, 0.6);
+  animation: dot-wait 1.2s ease-in-out infinite;
+}
+
+.tripResponse {
+  right: 4px;
+  background: radial-gradient(circle at 35% 35%, #fff4e4, #2ec4b6 45%, #1e8f84 80%);
+  box-shadow: 0 0 14px 4px rgba(46, 196, 182, 0.6);
+  opacity: 0;
+}
+
+.trip[data-phase='done'] .tripRequest {
+  animation: ride 6.5s linear both;
+}
+
+.trip[data-phase='done'] .tripResponse {
+  animation: ride-back 2.2s linear 6.5s both;
+}
+
+/* ---- JG receipt printer: the journey prints out of a slot, line by line, and gets stamped ---- */
+.receipt {
+  position: relative;
+  padding-top: 6px;
+}
+
+.slot {
+  position: relative;
+  height: 10px;
+  margin: 0 auto;
+  width: 280px;
+  border-radius: 5px;
+  background: var(--line);
+}
+
+/* The printer's light: blinks while printing, steady once done. */
+.slot i {
+  position: absolute;
+  right: 10px;
+  top: 3px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #ff6b2c;
+}
+
+.receipt[data-phase='sending'] .slot i {
+  animation: caret 0.6s steps(1) infinite;
+}
+
+.paper {
+  position: relative;
+  width: 260px;
+  margin: -2px auto 10px;
+  padding: 14px 16px 24px;
+  font-family: var(--font-mono-stack);
+  font-size: 12px;
+  color: #1b2246;
+  background: #fff4e4;
+  box-shadow: 0 14px 28px -16px rgba(0, 0, 0, 0.6);
+  /* Only the head shows while printing hasn't started; the print keyframes reveal the rest downwards. */
+  clip-path: inset(0 0 calc(100% - 48px) 0);
+}
+
+/* A sawtooth bottom edge, like a torn receipt. */
+.paper::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -8px;
+  height: 8px;
+  background:
+    linear-gradient(-45deg, transparent 5.6px, #fff4e4 0) 0 0 / 8px 8px,
+    linear-gradient(45deg, transparent 5.6px, #fff4e4 0) 0 0 / 8px 8px;
+}
+
+.receipt[data-phase='done'] .paper {
+  animation: print 6.5s linear both;
+}
+
+.paperHead {
+  margin: 0;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+.paperSub {
+  margin: 2px 0 10px;
+  text-align: center;
+  font-size: 11px;
+  opacity: 0.7;
+}
+
+.paperLine,
+.paperTotal {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: 7px 0;
+}
+
+.paperLine i,
+.paperTotal i {
+  flex: 1;
+  border-bottom: 1px dotted rgba(27, 34, 70, 0.5);
+}
+
+.paperTotal {
+  margin-top: 12px;
+  padding-top: 8px;
+  font-weight: 700;
+  border-top: 1px dashed rgba(27, 34, 70, 0.4);
+}
+
+.paperThanks {
+  margin: 12px 0 0;
+  text-align: center;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+/* The stamp lands once the receipt has printed. */
+.paperStamp {
+  position: absolute;
+  right: 14px;
+  bottom: 30px;
+  padding: 4px 10px;
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.06em;
+  color: #c0392b;
+  border: 2.5px solid #c0392b;
+  border-radius: 4px;
+  transform: rotate(-9deg) scale(2);
+  opacity: 0;
+  animation: stamp-hit 0.4s var(--ease-out) 6.5s both;
+}
+
+/* ---- JH race lanes: all five layers start together; the longest bar is where the time went ---- */
+.race {
+  position: relative;
+  padding-top: 4px;
+}
+
+.raceClock {
+  margin: 0 0 8px;
+  font-family: var(--font-mono-stack);
+  font-size: 22px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: var(--fg);
+}
+
+.lanes {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lane {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr) 4.5rem;
+  column-gap: 12px;
+  align-items: center;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.laneName {
+  font-weight: 650;
+}
+
+/* The track, with a chequered finish line at its end. */
+.laneTrack {
+  position: relative;
+  height: 14px;
+  background: color-mix(in oklab, var(--line) 50%, transparent);
+  border-radius: 2px;
+}
+
+.laneTrack::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: -3px;
+  bottom: -3px;
+  width: 6px;
+  background:
+    linear-gradient(45deg, var(--fg) 25%, transparent 25%, transparent 75%, var(--fg) 75%) 0 0 / 6px 6px,
+    linear-gradient(45deg, var(--fg) 25%, transparent 25%, transparent 75%, var(--fg) 75%) 3px 3px / 6px 6px;
+  opacity: 0.6;
+}
+
+.laneFill {
+  position: absolute;
+  inset: 0;
+  border-radius: 2px;
+  background: var(--c);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.laneRunner {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  border-radius: 50%;
+  background: #fff4e4;
+  box-shadow: 0 0 10px 2px color-mix(in oklab, var(--c) 80%, transparent);
+  opacity: 0;
+}
+
+/* Each lane's run lasts its share of 6 s (at least half a second, so the quick ones can still be seen). */
+.race[data-phase='done'] .laneFill {
+  animation: run-fill max(0.5s, calc(var(--share) * 6s)) cubic-bezier(0.2, 0.7, 0.3, 1) 0.2s both;
+}
+
+.race[data-phase='done'] .laneRunner {
+  animation: run-dot max(0.5s, calc(var(--share) * 6s)) cubic-bezier(0.2, 0.7, 0.3, 1) 0.2s both;
+}
+
+.race[data-phase='done'] .lane .metroMs {
+  animation: ms-in 0.3s var(--ease-out) calc(max(0.5s, var(--share) * 6s) + 0.2s) both;
+}
+
+.race[data-phase='done'] .lane {
+  animation: stop-text 0.3s linear calc(max(0.5s, var(--share) * 6s) + 0.2s) both;
+}
+
+/* ---- JI dominoes: five tiles fall into each other, one per layer, the note pushing the first ---- */
+.dominoes {
+  position: relative;
+  padding-top: 10px;
+}
+
+.tiles {
+  position: relative;
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-end;
+  height: 150px;
+  margin: 0;
+  padding: 0 10px;
+  list-style: none;
+}
+
+.tileSlotD {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  width: 70px;
+}
+
+.tileSlotD .metroMs {
+  height: 1em;
+}
+
+.tile {
+  width: 22px;
+  height: 84px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, color-mix(in oklab, var(--c), white 12%), var(--c));
+  border: 1px solid rgba(20, 28, 60, 0.35);
+  box-shadow: 4px 6px 12px -6px rgba(0, 0, 0, 0.5);
+  transform-origin: bottom right;
+}
+
+.tileName {
+  font-size: 11px;
+  font-weight: 650;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* Tile k falls 0.9 s after the one before it; its time appears as it lands. */
+.dominoes[data-phase='done'] .tile {
+  animation: topple 0.55s cubic-bezier(0.6, 0, 0.9, 0.45) calc(var(--k) * 0.9s + 0.4s) both;
+}
+
+.dominoes[data-phase='done'] .tileSlotD .metroMs {
+  animation: ms-in 0.3s var(--ease-out) calc(var(--k) * 0.9s + 0.9s) both;
+}
+
+.dominoes[data-phase='done'] .tileName {
+  animation: stop-text 0.3s linear calc(var(--k) * 0.9s + 0.9s) both;
+}
+
+/* The note: waits at the left while sending, then slides in and knocks the first tile over. */
+.pusher {
+  position: absolute;
+  left: 4px;
+  top: 118px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff4e4, #ffd23f 40%, #ff6b2c 75%);
+  box-shadow: 0 0 14px 4px rgba(255, 107, 44, 0.6);
+  animation: dot-wait 1.2s ease-in-out infinite;
+}
+
+.dominoes[data-phase='done'] .pusher {
+  animation: push 0.6s var(--ease-out) both;
+}
+
+/* ---- Keyframes shared by the three ---- */
+@keyframes print {
+  from {
+    clip-path: inset(0 0 calc(100% - 48px) 0);
+  }
+  to {
+    clip-path: inset(0 0 -8px 0);
+  }
+}
+
+@keyframes stamp-hit {
+  from {
+    opacity: 0;
+    transform: rotate(-9deg) scale(2);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(-9deg) scale(1);
+  }
+}
+
+@keyframes run-fill {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* left, not transform: the lane's width is only known at layout. Five dots, once: cheap. */
+@keyframes run-dot {
+  0% {
+    left: 0;
+    opacity: 1;
+  }
+  100% {
+    left: 100%;
+    opacity: 1;
+  }
+}
+
+@keyframes topple {
+  to {
+    transform: rotate(80deg);
+  }
+}
+
+@keyframes push {
+  from {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  70% {
+    transform: translateX(44px);
+    opacity: 1;
+  }
+  to {
+    transform: translateX(44px);
+    opacity: 0;
+  }
+}
+
+@keyframes metro-fill-x {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* Stations sit at 10%, 30%, 50%, 70% and 90% of the card's width. */
+@keyframes ride-x {
+  0%,
+  10% {
+    left: 10%;
+  }
+  20%,
+  30% {
+    left: 30%;
+  }
+  40%,
+  50% {
+    left: 50%;
+  }
+  60%,
+  70% {
+    left: 70%;
+  }
+  80%,
+  92% {
+    left: 90%;
+    opacity: 1;
+  }
+  100% {
+    left: 90%;
+    opacity: 0;
+  }
+}
+
+@keyframes draw-route {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes stop-light-svg {
+  to {
+    fill: #ff6b2c;
+    stroke: #ff6b2c;
+  }
+}
+
+@keyframes name-light {
+  to {
+    fill: var(--fg);
+  }
+}
+
+/* Station k is at k/4 of the route; the note holds at each for half of its 1.3 s. */
+@keyframes ride-route {
+  0%,
+  10% {
+    offset-distance: 0%;
+  }
+  20%,
+  30% {
+    offset-distance: 25%;
+  }
+  40%,
+  50% {
+    offset-distance: 50%;
+  }
+  60%,
+  70% {
+    offset-distance: 75%;
+  }
+  80%,
+  92% {
+    offset-distance: 100%;
+    opacity: 1;
+  }
+  100% {
+    offset-distance: 100%;
+    opacity: 0;
+  }
+}
+
+@keyframes stop-light-teal {
+  to {
+    background: #2ec4b6;
+    border-color: #2ec4b6;
+    box-shadow: 0 0 12px #2ec4b6;
+  }
+}
+
+/* The response rises from the last station to the first, 0.4 s per hop, then fades. */
+@keyframes ride-back {
+  0% {
+    transform: translateY(184px);
+    opacity: 0;
+  }
+  5% {
+    opacity: 1;
+  }
+  18% {
+    transform: translateY(138px);
+  }
+  36% {
+    transform: translateY(92px);
+  }
+  54% {
+    transform: translateY(46px);
+  }
+  72%,
+  88% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+}
+
+@keyframes ms-in {
+  from {
+    opacity: 0;
+    transform: translateX(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes metro-fill {
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes stop-light {
+  to {
+    background: #ff6b2c;
+    border-color: #ff6b2c;
+    box-shadow: 0 0 12px #ff6b2c;
+  }
+}
+
+@keyframes stop-text {
+  to {
+    color: var(--fg);
+  }
+}
+
+@keyframes dot-wait {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.25);
+  }
+}
+
+/* Station k is 46px below the one before; the note holds at each for half of its 1.3 s, then moves on. */
+@keyframes ride {
+  0%,
+  10% {
+    transform: translateY(0);
+  }
+  20%,
+  30% {
+    transform: translateY(46px);
+  }
+  40%,
+  50% {
+    transform: translateY(92px);
+  }
+  60%,
+  70% {
+    transform: translateY(138px);
+  }
+  80%,
+  92% {
+    transform: translateY(184px);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(184px);
+    opacity: 0;
+  }
+}
+
+@keyframes gate-on {
+  to {
+    color: var(--fg);
+    border-color: var(--c);
+    background: color-mix(in oklab, var(--c) 14%, transparent);
+  }
+}
+
+@keyframes note-wait {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+/* Gate k sits 44px below the one before; the card lands inside each gate for half of its 1.3 s. */
+@keyframes note-drop {
+  0%,
+  8% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  18%,
+  28% {
+    transform: translateY(39px);
+  }
+  38%,
+  48% {
+    transform: translateY(83px);
+  }
+  58%,
+  68% {
+    transform: translateY(127px);
+  }
+  78%,
+  88% {
+    transform: translateY(171px);
+    opacity: 1;
+  }
+  94% {
+    transform: translateY(215px);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(215px);
+    opacity: 0;
+  }
+}
+
+@keyframes type {
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes caret {
+  50% {
+    opacity: 0;
   }
 }

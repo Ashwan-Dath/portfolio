@@ -1445,23 +1445,6 @@
   }
 }
 
-/* ---------- X-ray mode: the robot becomes a 3D wireframe, like a blueprint model ---------- */
-:global(html[data-xray='on']) .face {
-  background: transparent;
-  border-color: var(--fg);
-}
-
-:global(html[data-xray='on']) .visor,
-:global(html[data-xray='on']) .chest,
-:global(html[data-xray='on']) .ear {
-  background: transparent;
-  box-shadow: inset 0 0 0 1px var(--fg);
-}
-
-:global(html[data-xray='on']) .shadow {
-  background: radial-gradient(closest-side, var(--line), transparent);
-}
-
 /* ---------- Reduced motion: a still robot; it waves while greeting and points without moving ---------- */
 @media (prefers-reduced-motion: reduce) {
   .stage *,

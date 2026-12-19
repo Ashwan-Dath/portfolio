@@ -26,11 +26,9 @@ import {
 } from 'react';
 import { isCreateNoteResponse, isRelayError } from '@/lib/api-guards';
 import { GUESTBOOK_LIMITS, type Note } from '@/lib/api-types';
-import { initialJourneyState, journeyReducer, type JourneyState } from '@/lib/journey';
+import { EXAMPLE_RUN, initialJourneyState, journeyReducer, type JourneyState } from '@/lib/journey';
 import { NOTE_SENT_EVENT } from '@/lib/guide';
 import { scrollToElement } from '@/lib/scroll';
-import { getXrayEntry } from '@/xray/registry';
-import { XrayPanel } from '@/xray/XrayPanel';
 import { RequestJourney } from '../RequestJourney/RequestJourney';
 import styles from './Guestbook.module.css';
 
@@ -210,7 +208,12 @@ export function Guestbook({ initialNotes, backendAvailable, demo, copy }: Guestb
       <div className={styles.left}>
         {copy}
         <div ref={journeyRef} className={styles.journeyPanel}>
-          <RequestJourney state={journeyView} />
+          {/* Before the first note, the chart shows a faint real run instead of empty dashes. */}
+          {journeyView.status === 'idle' ? (
+            <RequestJourney state={EXAMPLE_RUN} ghost />
+          ) : (
+            <RequestJourney state={journeyView} />
+          )}
         </div>
       </div>
 
@@ -229,7 +232,7 @@ export function Guestbook({ initialNotes, backendAvailable, demo, copy }: Guestb
           </div>
 
           {/* noValidate: we show our own clear messages instead of the browser's default bubbles. */}
-          <form className={styles.form} noValidate data-xray-label="useActionState and useOptimistic" onSubmit={handleSubmit}>
+          <form className={styles.form} noValidate onSubmit={handleSubmit}>
             <div className="field">
               <label className="field-label" htmlFor={nameId}>
                 Name
@@ -307,11 +310,9 @@ export function Guestbook({ initialNotes, backendAvailable, demo, copy }: Guestb
               </button>
             </div>
           </form>
-
-          <XrayPanel entry={getXrayEntry('guestbook')} demo={demo} />
         </div>
 
-        <div className={styles.notesBlock} data-xray-label={demo ? 'Sample notes in demo mode' : 'PostgreSQL, cached for 60 s'}>
+        <div className={styles.notesBlock}>
           <h3 className={styles.notesTitle}>{demo ? 'Latest notes (samples)' : 'Latest notes'}</h3>
           {optimisticNotes.length === 0 ? (
             <p className={styles.empty}>No notes yet. Be the first to leave one.</p>

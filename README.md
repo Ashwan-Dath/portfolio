@@ -2,7 +2,7 @@
 
 [![Frontend CI](https://github.com/Ashwan-Dath/portfolio/actions/workflows/frontend-ci.yml/badge.svg)](https://github.com/Ashwan-Dath/portfolio/actions/workflows/frontend-ci.yml)
 
-A portfolio that proves full-stack skills by running them. Recruiters see a polished site. Switch on **X-ray** (the button, or press `X`) and the page turns into a blueprint that labels every part and shows which React hooks, Next.js features and files power it. Leave a guestbook note and a timing chart traces it through every layer: browser, Next.js, network, Express and PostgreSQL.
+A portfolio that proves full-stack skills by running them. Recruiters see a polished site with a light and dark theme. Leave a guestbook note and a timing chart traces it through every layer: browser, Next.js, network, Express and PostgreSQL. The UI Lab page shows advanced front-end motion, from a canvas physics scene to scroll-driven 3D.
 
 ## What's in this repo
 
@@ -84,10 +84,9 @@ Backend checks: `npm test`, `npm run typecheck` and `npm run build` in `backend`
 | Name, role, email, GitHub, LinkedIn, repo URL, live URL | `frontend/src/content/site.ts` |
 | Projects and sample notes (demo mode) | `frontend/src/content/demo-data.ts` |
 | What the chat assistant knows about you (summary, skills, experience) | `frontend/src/content/profile.ts` |
-| Colours, fonts, spacing, X-ray theme | `frontend/src/app/globals.css` (tokens at the top) |
-| What X-ray says about each part | `frontend/src/xray/registry.ts` |
+| Colours, fonts, spacing, dark theme | `frontend/src/app/globals.css` (tokens at the top) |
 
-`repoUrl` matters: X-ray's "Code" links point at files in that repository on the `main` branch.
+`repoUrl` matters: the Stack section's "Code" links point at files in that repository on the `main` branch.
 
 ## Deploy the frontend on Vercel (free)
 
@@ -109,6 +108,6 @@ Start at the page and follow a guestbook note:
 4. `frontend/src/lib/relay.ts`: forwards to the API and merges the timings (or `lib/demo.ts` in demo mode).
 5. `frontend/src/lib/journey.ts`: turns the timings into one number per layer and the chart layout.
 6. `frontend/src/components/RequestJourney/RequestJourney.tsx`: draws the timing chart.
-7. `frontend/src/xray/`: X-ray mode (state, switch, panels, and the registry its honesty test checks).
+7. `frontend/src/theme/`: the light/dark theme switch and the boot script that applies it before the first paint.
 
 Every file starts with a comment saying what it is for and who uses it.

@@ -1,0 +1,148 @@
+/* components/Hero/scenes/PaperPlane.module.css
+   The paper plane's sky (PaperPlane.tsx): the route as a streaming dashed trail, five rings that pulse as the
+   plane goes through, the plane itself riding the route, wind streaks. The flight takes 16 s a lap; ring k is
+   passed at k/4 of the lap. Only transform, opacity and dash offsets animate, and only without "reduce motion". */
+
+.stageArea {
+  position: absolute;
+  left: 30%;
+  right: 0;
+  top: 0;
+  height: min(60vh, 600px);
+}
+
+.sky {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.wind {
+  stroke: color-mix(in oklab, var(--fg) 25%, transparent);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  opacity: 0;
+}
+
+.trail {
+  fill: none;
+  stroke: color-mix(in oklab, var(--fg) 30%, transparent);
+  stroke-width: 2;
+  stroke-dasharray: 8 10;
+  stroke-linecap: round;
+}
+
+.ringOuter {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  opacity: 0.55;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.ringInner {
+  fill: color-mix(in oklab, var(--accent) 12%, transparent);
+  stroke: var(--accent);
+  stroke-width: 1;
+  opacity: 0.7;
+}
+
+.gateLabel {
+  font-family: var(--font-mono-stack);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  fill: var(--muted);
+}
+
+.plane {
+  offset-distance: 0%;
+  offset-rotate: auto;
+  filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.35));
+}
+
+.planeBody {
+  fill: #fff4e4;
+  stroke: #9aa6c8;
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+
+.planeShade {
+  fill: #d9dceb;
+}
+
+@media (max-width: 900px) {
+  .stageArea {
+    left: 0;
+    height: 46vh;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .plane {
+    animation: fly 16s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+  }
+
+  .trail {
+    animation: stream 1.4s linear infinite;
+  }
+
+  .ringOuter {
+    animation: ring-pulse 16s ease-out calc(var(--k) * 4s) infinite;
+  }
+
+  .wind {
+    animation: gust 5s linear calc(var(--k) * -1.3s) infinite;
+  }
+}
+
+@keyframes fly {
+  from {
+    offset-distance: 0%;
+  }
+  to {
+    offset-distance: 100%;
+  }
+}
+
+@keyframes stream {
+  to {
+    stroke-dashoffset: -18;
+  }
+}
+
+/* A ring swells and brightens the moment the plane reaches it (every 4 s for ring k, offset by k). */
+@keyframes ring-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  3% {
+    transform: scale(1.35);
+    opacity: 1;
+  }
+  12% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+}
+
+@keyframes gust {
+  0% {
+    transform: translateX(110%);
+    opacity: 0;
+  }
+  15%,
+  85% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translateX(-30%);
+    opacity: 0;
+  }
+}

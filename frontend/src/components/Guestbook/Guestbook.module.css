@@ -157,3 +157,59 @@
     order: 4;
   }
 }
+
+/* Notes slide in one by one as the list scrolls into view (browsers with scroll-driven animation only). */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .note {
+      animation: note-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
+  }
+}
+
+@keyframes note-in {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------- Stage layout (see Hero.module.css) ----------
+   The copy spans the top; the timing chart, the form and the notes become a row of three underneath. */
+:global(html[data-stage='on']) .layout {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+}
+
+:global(html[data-stage='on']) .left,
+:global(html[data-stage='on']) .right {
+  display: contents;
+}
+
+:global(html[data-stage='on']) .left > :first-child {
+  grid-column: 1 / -1;
+}
+
+:global(html[data-stage='on']) .journeyPanel {
+  order: 2;
+}
+
+:global(html[data-stage='on']) .card {
+  order: 3;
+}
+
+:global(html[data-stage='on']) .notesBlock {
+  order: 4;
+}
+
+@media (max-width: 900px) {
+  :global(html[data-stage='on']) .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
