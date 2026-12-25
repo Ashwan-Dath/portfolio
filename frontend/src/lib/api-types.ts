@@ -27,9 +27,11 @@ export type Project = {
   summary: string;
   /** Technologies used, shown as chips and used by search. */
   tech: string[];
+  /** Selected work and outcomes, shown as bullets on the portfolio. */
+  highlights?: string[];
   repoUrl: string | null;
   liveUrl: string | null;
-  year: number;
+  year: number | null;
 };
 
 /** Timings the Express API measures itself and returns with every response. */

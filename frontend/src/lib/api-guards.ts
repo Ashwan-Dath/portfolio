@@ -49,9 +49,11 @@ export function isProject(value: unknown): value is Project {
     typeof value.summary === 'string' &&
     Array.isArray(value.tech) &&
     value.tech.every((item) => typeof item === 'string') &&
+    (value.highlights === undefined ||
+      (Array.isArray(value.highlights) && value.highlights.every((item) => typeof item === 'string'))) &&
     (value.repoUrl === null || typeof value.repoUrl === 'string') &&
     (value.liveUrl === null || typeof value.liveUrl === 'string') &&
-    isNumber(value.year)
+    (value.year === null || isNumber(value.year))
   );
 }
 
