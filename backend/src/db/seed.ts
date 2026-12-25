@@ -1,10 +1,9 @@
 /**
  * db/seed.ts
- * Loads seed/projects.json into the projects table: projects in the file are added or updated (matched by
- * slug). It never deletes anything, so projects you added straight in the database survive a reseed; remove
- * a project in the Neon console if you no longer want it.
- * Safe to run any number of times. Edit the JSON, run `npm run seed`, and the site shows the change.
- * Used by: db/cli.ts (`npm run seed`), locally and in the deploy workflow.
+ * Loads seed/projects.json into the projects table. The file is the single source of truth:
+ * `npm run migrate` adds missing slugs only. `npm run seed` syncs the file, updating listed rows
+ * and removing rows no longer listed. Both commands are safe to repeat.
+ * Used by: db/cli.ts, locally and in the deploy workflow.
  */
 import { readFile } from 'node:fs/promises';
 import type { Pool } from 'pg';
@@ -20,9 +19,10 @@ const seedProjectSchema = z.object({
   title: z.string().min(1),
   summary: z.string().min(1),
   tech: z.array(z.string().min(1)),
+  highlights: z.array(z.string().min(1)).default([]),
   repoUrl: z.url().nullable(),
   liveUrl: z.url().nullable(),
-  year: z.number().int().min(2000).max(2100),
+  year: z.number().int().min(2000).max(2100).nullable(),
   sortOrder: z.number().int(),
 });
 
@@ -41,7 +41,48 @@ export function parseSeedProjects(json: unknown): SeedProject[] {
   return result.data;
 }
 
-/** Upserts every project in `file`, all in one transaction. Returns the count. */
+/** Inserts only projects whose slug is missing, all in one transaction. Returns the inserted count. */
+export async function seedMissingProjects(
+  pool: Pool,
+  file: string,
+  log: (message: string) => void,
+): Promise<number> {
+  const projects = parseSeedProjects(JSON.parse(await readFile(file, 'utf8')));
+  const client = await pool.connect();
+  let inserted = 0;
+  try {
+    await client.query('BEGIN');
+    for (const project of projects) {
+      const result = await client.query(
+        `INSERT INTO projects (slug, title, summary, tech, highlights, repo_url, live_url, year, sort_order)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+         ON CONFLICT (slug) DO NOTHING`,
+        [
+          project.slug,
+          project.title,
+          project.summary,
+          project.tech,
+          project.highlights ?? [],
+          project.repoUrl,
+          project.liveUrl,
+          project.year,
+          project.sortOrder,
+        ],
+      );
+      inserted += result.rowCount ?? 0;
+    }
+    await client.query('COMMIT');
+  } catch (error) {
+    await client.query('ROLLBACK');
+    throw error;
+  } finally {
+    client.release();
+  }
+  log(`Added ${inserted} missing projects.`);
+  return inserted;
+}
+
+/** Upserts every project in `file` and deletes the rest, all in one transaction. Returns the count. */
 export async function seedProjects(pool: Pool, file: string, log: (message: string) => void): Promise<number> {
   const projects = parseSeedProjects(JSON.parse(await readFile(file, 'utf8')));
   const client = await pool.connect();
@@ -50,10 +91,11 @@ export async function seedProjects(pool: Pool, file: string, log: (message: stri
     for (const project of projects) {
       // Insert, or update the existing row with the same slug ("upsert").
       await client.query(
-        `INSERT INTO projects (slug, title, summary, tech, repo_url, live_url, year, sort_order)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+        `INSERT INTO projects (slug, title, summary, tech, highlights, repo_url, live_url, year, sort_order)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
          ON CONFLICT (slug) DO UPDATE SET
            title = EXCLUDED.title, summary = EXCLUDED.summary, tech = EXCLUDED.tech,
+           highlights = EXCLUDED.highlights,
            repo_url = EXCLUDED.repo_url, live_url = EXCLUDED.live_url, year = EXCLUDED.year,
            sort_order = EXCLUDED.sort_order, updated_at = now()`,
         [
@@ -61,6 +103,7 @@ export async function seedProjects(pool: Pool, file: string, log: (message: stri
           project.title,
           project.summary,
           project.tech,
+          project.highlights ?? [],
           project.repoUrl,
           project.liveUrl,
           project.year,
@@ -68,6 +111,8 @@ export async function seedProjects(pool: Pool, file: string, log: (message: stri
         ],
       );
     }
+    // Remove projects that were deleted from the file.
+    await client.query('DELETE FROM projects WHERE slug <> ALL($1::text[])', [projects.map((p) => p.slug)]);
     await client.query('COMMIT');
   } catch (error) {
     await client.query('ROLLBACK');

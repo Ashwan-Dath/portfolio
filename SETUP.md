@@ -48,14 +48,13 @@ Save and close. ([details](#5-set-up-the-backend))
 
 ```powershell
 npm run migrate
-npm run seed
 ```
 
-You should see `Applied 001_init.sql`, then `Seeded 3 projects.` Both are safe to run again.
+This applies pending migrations and adds only project slugs that are missing. The seed step does not overwrite existing matching rows. Pending migrations can still make their stated schema changes, remove the two retired starter rows, and set WORKSTAT's live link. You should see migration messages followed by `Added N missing projects.` (`N` is zero if all listed projects already exist.)
 
 > **Got `'tsx' is not recognized as an internal or external command`?** The backend's packages aren't installed: `npm install` in step 2 was skipped, or was run in a different folder. In the `backend` folder, run `npm install`, then `npm run migrate` again. Check that a `backend\node_modules` folder now exists.
 
-To check in Neon, open **SQL Editor** and run `SELECT slug, title FROM projects;`. You should see 3 rows. ([details](#6-create-the-database-tables-and-load-your-projects))
+To check in Neon, open **SQL Editor** and run `SELECT slug, title FROM projects ORDER BY sort_order;`. ([details](#6-create-the-database-tables-and-load-your-projects))
 
 ### Step 4: Start the backend
 
@@ -288,13 +287,15 @@ npm run migrate
 
 > If this prints **`'tsx' is not recognized as an internal or external command`**, the packages aren't installed. Run `npm install` in the `backend` folder (part 5), check that `backend\node_modules` exists, then run `npm run migrate` again.
 
-This creates the tables from `backend/migrations/001_init.sql`. Expected output includes **`Applied 001_init.sql`**. If the tables already exist you'll see **`Database is up to date.`**, which is fine: it's safe to run again.
+This applies pending files from `backend/migrations/`, then adds projects from `backend/seed/projects.json` only when their slug is missing. The seed step leaves existing matching rows unchanged. Pending migrations also apply their listed SQL changes: migration 002 removes the two retired starter slugs, and migration 003 sets WORKSTAT's live link. Expect migration messages followed by **`Added N missing projects.`** If there are no pending migrations, **`Database is up to date.`** is fine; the missing-project check still runs.
+
+Use the separate full sync command only when you want to update existing rows and remove rows missing from the JSON file:
 
 ```powershell
 npm run seed
 ```
 
-This loads your projects from `backend/seed/projects.json`. Expected output: **`Seeded 3 projects.`** It's also safe to run again: it adds or updates the projects in the file and never deletes anything, so projects you add directly in Neon stay.
+This loads your projects from `backend/seed/projects.json`. Expected output: **`Seeded 6 projects.`** It updates matching slugs and deletes database projects omitted from the file.
 
 ### Check it in Neon
 
@@ -431,7 +432,8 @@ Then open http://localhost:3000. Stop either one with **Ctrl+C**.
 | Task | Command (in `backend`) |
 |---|---|
 | Apply new database changes (after pulling new migration files) | `npm run migrate` |
-| Reload projects after editing `seed/projects.json` | `npm run seed` |
+| Add missing projects after editing `seed/projects.json` | `npm run migrate` |
+| Sync listed projects and remove database rows omitted from the file | `npm run seed` |
 | Hide an unwanted guestbook note | In Neon SQL Editor: `UPDATE guestbook_notes SET is_hidden = true WHERE id = 123;` |
 | Show it again | `UPDATE guestbook_notes SET is_hidden = false WHERE id = 123;` |
 
@@ -445,7 +447,7 @@ Then open http://localhost:3000. Stop either one with **Ctrl+C**.
 |---|---|
 | Name, role, email, GitHub, LinkedIn, repo URL, live URL | `frontend/src/content/site.ts` |
 | What the chat robot knows about you (summary, skills, experience) | `frontend/src/content/profile.ts` |
-| Your projects (real data) | `backend/seed/projects.json`, then run `npm run seed` |
+| Your projects (real data) | `backend/seed/projects.json`; run `npm run migrate` to add missing slugs or `npm run seed` to sync all rows |
 | Projects and notes shown in demo mode | `frontend/src/content/demo-data.ts` |
 | What the robot says and does | `frontend/src/components/ChatWidget/ChatWidget.tsx` (`GREETING_LINES`, `TALK_LINES`, `ACTS`, `GUIDE_LINES`) |
 | Colours, fonts, dark theme | `frontend/src/app/globals.css` (tokens at the top) |
@@ -484,7 +486,7 @@ git push
 | migrate/seed hangs, times out or says the connection was refused | Check the Neon string was copied whole, with no spaces or line breaks. A sleeping or archived Neon database can take a few seconds to wake; try again. Check your internet connection. |
 | `password authentication failed` | The password in the connection string is wrong. Copy it again from Neon's **Connect** dialog, or reset the role password there. |
 | An "SSL mode" security warning | Harmless: the connection is still encrypted. Changing `sslmode=require` to `sslmode=verify-full` in the string silences it. |
-| `relation "projects" does not exist` | Tables aren't created. Run `npm run migrate`, then `npm run seed`. |
+| `relation "projects" does not exist` | Tables aren't created. Run `npm run migrate`; it creates tables and adds missing projects. |
 | `port 8080 is already in use` | Another program uses 8080, or the backend is already running in another terminal. Close it, or set `PORT=8081` in `backend/.env` and use `http://localhost:8081` in `frontend/.env.local`. |
 | The website still shows "Demo mode" | `frontend/.env.local` is missing, misnamed, or in the wrong folder (it must be in `frontend/`), or the frontend wasn't restarted after creating it. |
 | Sending a note says the API is "waking up or unreachable" | The backend isn't running. Start it (part 7), and check `BACKEND_URL` is `http://localhost:8080`. |

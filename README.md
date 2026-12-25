@@ -58,11 +58,11 @@ The API (Express + PostgreSQL on Neon) runs locally first; it moves to Google Cl
    - `DATABASE_URL`: your Neon connection string (Neon → project → **Connect**, pooled).
    - `INTERNAL_API_KEY` and `IP_HASH_SALT`: generate each with
      `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`.
-2. **Create the tables and load your projects** (edit `backend/seed/projects.json` first if you like):
+2. **Create the tables and add missing projects** (edit `backend/seed/projects.json` first if you like):
    ```bash
-   npm run migrate            # creates the tables (safe to run again)
-   npm run seed               # loads seed/projects.json (safe to run again)
+   npm run migrate            # applies migrations and adds projects whose slugs are missing
    ```
+   The seed step leaves existing matching project rows unchanged; pending migrations still apply their listed SQL changes. `npm run seed` is available for a full sync; it updates matching projects and removes rows omitted from the JSON file.
 3. **Start the API:** `npm run dev`. It listens on http://localhost:8080, and
    http://localhost:8080/health should show `{"status":"ok"}`.
 4. **Point the website at it.** Create `frontend/.env.local` containing:

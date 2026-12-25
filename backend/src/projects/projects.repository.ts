@@ -19,9 +19,10 @@ type ProjectRow = {
   title: string;
   summary: string;
   tech: string[];
+  highlights: string[];
   repo_url: string | null;
   live_url: string | null;
-  year: number;
+  year: number | null;
 };
 
 const toProject = (row: ProjectRow): Project => ({
@@ -29,17 +30,20 @@ const toProject = (row: ProjectRow): Project => ({
   title: row.title,
   summary: row.summary,
   tech: row.tech,
+  highlights: row.highlights,
   repoUrl: row.repo_url,
   liveUrl: row.live_url,
   year: row.year,
 });
 
-const COLUMNS = 'slug, title, summary, tech, repo_url, live_url, year';
+const COLUMNS = 'slug, title, summary, tech, highlights, repo_url, live_url, year';
 
 export function createPgProjectsRepository(pool: Pool): ProjectsRepository {
   return {
     async listAll() {
-      const { rows } = await pool.query<ProjectRow>(`SELECT ${COLUMNS} FROM projects ORDER BY sort_order, year DESC`);
+      const { rows } = await pool.query<ProjectRow>(
+        `SELECT ${COLUMNS} FROM projects ORDER BY sort_order, year DESC NULLS LAST`,
+      );
       return rows.map(toProject);
     },
 

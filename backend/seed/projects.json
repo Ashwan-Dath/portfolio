@@ -2,31 +2,101 @@
   {
     "slug": "this-portfolio",
     "title": "This portfolio",
-    "summary": "Next.js front end and an Express API on Cloud Run, with PostgreSQL full-text search and a live request trace.",
-    "tech": ["Next.js", "React", "TypeScript", "Node.js", "Express", "PostgreSQL", "Cloud Run"],
+    "summary": "Next.js front end and an Express API with PostgreSQL full-text search and a live request trace.",
+    "tech": ["Next.js", "React", "TypeScript", "Node.js", "Express", "PostgreSQL"],
+    "highlights": [],
     "repoUrl": "https://github.com/Ashwan-Dath/portfolio",
     "liveUrl": null,
     "year": 2026,
     "sortOrder": 1
   },
   {
-    "slug": "sample-booking-dashboard",
-    "title": "Sample project: booking dashboard",
-    "summary": "Placeholder. Replace this with a real project from your work.",
-    "tech": ["React", "Node.js", "MySQL"],
+    "slug": "yaazh-xenomics",
+    "title": "YaazhXenomics",
+    "summary": "Genomics lab platform with public, client, and admin portals.",
+    "tech": ["Node.js", "Express.js", "Next.js 16", "React 19", "TypeScript", "Tailwind CSS 4", "AWS Lambda", "AppSync (GraphQL)", "DynamoDB", "S3", "Cognito", "SES", "EventBridge", "Terraform", "AWS Amplify"],
+    "highlights": [
+      "Designed and developed a full-stack AWS serverless platform with public, client, and admin portals, integrating more than 160 Lambda resolvers through AppSync.",
+      "Built modular backend services with SOLID principles, dependency injection, clean architecture, asynchronous processing, and consistent error handling.",
+      "Secured APIs with Cognito, JWT, and custom role-based access control across more than 40 administrative screens.",
+      "Built more than 90 SEO-optimized pages with Next.js Server Components and ISR, led the WordPress migration, and developed a block-based CMS with publishing and revision management.",
+      "Delivered quotation and multi-step order flows, sample submissions, Excel uploads, product management, sample tracking, and secure report downloads using pre-signed S3 URLs.",
+      "Engineered GST-compliant billing, PDF invoices, payment reconciliation, and coupons with sequential invoice numbering, server-side price validation, and concurrency-safe reservations.",
+      "Automated email campaigns, unsubscribe management, and scheduled reminders with SES and EventBridge, using HMAC-signed unsubscribe links.",
+      "Provisioned reusable Terraform modules across development and production accounts, with branch-based Amplify CI/CD for development, UAT, and production."
+    ],
     "repoUrl": null,
-    "liveUrl": null,
-    "year": 2025,
+    "liveUrl": "https://www.yaazhxenomics.com/",
+    "year": null,
     "sortOrder": 2
   },
   {
-    "slug": "sample-payments-api",
-    "title": "Sample project: payments API",
-    "summary": "Placeholder. Replace this with a real project from your work.",
-    "tech": ["Java", "Spring Boot", "AWS"],
+    "slug": "infergagen",
+    "title": "InfergaGen",
+    "summary": "Multi-tenant sequencing analysis platform for 16S, de novo bacterial assembly, shotgun metagenomics, WES, and WGS.",
+    "tech": ["Node.js", "Express.js", "React.js", "Next.js", "TypeScript", "Tailwind CSS", "AWS Lambda", "AppSync (GraphQL)", "DynamoDB", "S3", "Cognito", "AWS Batch", "EC2", "Step Functions", "EventBridge", "SES", "PhonePe", "Terraform"],
+    "highlights": [
+      "Developed a multi-tenant sequencing platform supporting 16S, de novo bacterial assembly, shotgun metagenomics, WES, and WGS workflows.",
+      "Built reusable responsive interfaces for organization dashboards, sequencing workflows, and administration.",
+      "Implemented modular Node.js and Express business logic in Lambda, integrating AppSync GraphQL and DynamoDB for sequencing, credits, and organization workflows.",
+      "Applied Cognito, JWT claims, and custom authorization middleware for organization-level data isolation and granular permissions.",
+      "Integrated AWS Batch, EC2, Step Functions, and S3 to orchestrate compute, automate pipelines, and securely store sequencing data and reports.",
+      "Built PhonePe credit purchase and payment verification flows with balance validation before sequence initiation.",
+      "Created configurable report templates, automated PDF generation, QR codes and barcodes, and secure downloads using S3 pre-signed URLs.",
+      "Built admin tools for organizations, users, credits, report permissions, sequencing jobs, support tickets, and platform analytics; optimized DynamoDB access patterns and GraphQL operations."
+    ],
     "repoUrl": null,
-    "liveUrl": null,
-    "year": 2024,
+    "liveUrl": "https://dev.inferagen.orbitnexa.com/",
+    "year": null,
     "sortOrder": 3
+  },
+  {
+    "slug": "rhbc-group",
+    "title": "RHBC",
+    "summary": "Corporate website with React UI and Strapi content APIs.",
+    "tech": ["React.js", "Nodemailer", "Strapi"],
+    "highlights": [
+      "Configured Nodemailer for real-time notifications to users and administrators.",
+      "Improved the React UI and frontend architecture, and diagnosed Strapi API integration issues to improve reliability and performance."
+    ],
+    "repoUrl": null,
+    "liveUrl": "https://rhbcgroup.com/",
+    "year": null,
+    "sortOrder": 4
+  },
+  {
+    "slug": "workstat",
+    "title": "WORKSTAT",
+    "summary": "Desktop employee activity and productivity monitoring application.",
+    "tech": ["C#", "Avalonia", "MVVM", "REST APIs", "Socket.IO", "AWS S3"],
+    "highlights": [
+      "Built an Avalonia desktop application with MVVM, REST API integration for employee data, and Socket.IO for real-time monitoring.",
+      "Added automated screenshots, idle-time detection, and active-window tracking for productivity telemetry.",
+      "Stored screenshots and related telemetry securely in AWS S3.",
+      "Delivered an interface for streamlined administration and real-time operational insights."
+    ],
+    "repoUrl": null,
+    "liveUrl": "https://workstat.ai/",
+    "year": null,
+    "sortOrder": 5
+  },
+  {
+    "slug": "sunrise-morning",
+    "title": "SUNRISE MORNING",
+    "summary": "Classified ads platform with search, payments, messaging, and user verification.",
+    "tech": ["Next.js", "React", "TypeScript", "Redux Toolkit", "redux-persist", "Axios", "Node.js", "Express.js", "PostgreSQL", "Redis", "JWT", "RBAC", "AWS S3", "Multer", "AWS SDK", "Razorpay", "Nodemailer", "WhatsApp Business API", "node-cron", "Zod"],
+    "highlights": [
+      "Built a fast, mobile-optimized, SEO-friendly UI with Next.js SSR and SSG, using Redux Toolkit and redux-persist for client state.",
+      "Centralized API requests with Axios interceptors and built a modular REST backend with Node.js and Express.",
+      "Optimized PostgreSQL queries and views for ad retrieval, and used Redis for caching and session management.",
+      "Implemented JWT authentication, role-based access, secure password hashing, and middleware authorization.",
+      "Added AWS S3 media uploads with Multer and the AWS SDK, plus Razorpay payment workflows.",
+      "Integrated Nodemailer notifications and WhatsApp Business API verification and alerts.",
+      "Automated background jobs with node-cron and validated requests with Zod."
+    ],
+    "repoUrl": null,
+    "liveUrl": "https://sunrisemorning.net/",
+    "year": null,
+    "sortOrder": 6
   }
 ]

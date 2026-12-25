@@ -1,7 +1,7 @@
 /**
  * db/cli.ts
  * Command-line entry for database jobs:
- *   npm run migrate   → create or update the tables (migrations/*.sql)
+ *   npm run migrate   → apply migrations and add seed projects whose slugs are missing
  *   npm run seed      → load seed/projects.json into the projects table
  * It needs only DATABASE_URL (from backend/.env locally, or the environment in the deploy workflow).
  * Run from the backend folder, so the relative paths below find migrations/ and seed/.
@@ -11,7 +11,7 @@ import { loadDotEnvIfPresent } from '../config.js';
 import { createLogger } from '../logger.js';
 import { runMigrations } from './migrate.js';
 import { createPool } from './pool.js';
-import { seedProjects } from './seed.js';
+import { seedMissingProjects, seedProjects } from './seed.js';
 
 const command = process.argv[2];
 if (command !== 'migrate' && command !== 'seed') {
@@ -31,8 +31,12 @@ const pool = createPool(databaseUrl, logger);
 const log = (message: string) => logger.info(message);
 
 try {
-  if (command === 'migrate') await runMigrations(pool, path.resolve('migrations'), log);
-  else await seedProjects(pool, path.resolve('seed', 'projects.json'), log);
+  if (command === 'migrate') {
+    await runMigrations(pool, path.resolve('migrations'), log);
+    await seedMissingProjects(pool, path.resolve('seed', 'projects.json'), log);
+  } else {
+    await seedProjects(pool, path.resolve('seed', 'projects.json'), log);
+  }
 } catch (error) {
   logger.error({ err: error }, `${command} failed`);
   process.exitCode = 1;
